@@ -1,0 +1,4 @@
+# 所有文件按原样存取，git 不转换换行符、不按文本处理编码：
+#   - OS 源码是 GBK + CRLF，工具脚本是 UTF-8 + LF（bash 脚本变成 CRLF 就跑不了），都要保持原样
+#   - 这台电脑全局开了 core.autocrlf，不加这条会把 LF 文件改成 CRLF
+* -text

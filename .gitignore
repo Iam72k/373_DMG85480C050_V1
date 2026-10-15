@@ -1,0 +1,50 @@
+# 373 钉扣机操作面板 · 迪文 DMG85480C050 —— git 忽略规则
+# 原则：源码、原型、资料、DGUS 工程（含 DWIN_SET 下载文件和 image/ 源图）都进仓库；
+#       编译产物、工具生成的临时文件、备份、个人配置不进。
+
+# ---- Keil 编译产物（OS 工程、参考工程、原 GD 程序） ----
+os代码/**/OBJ/
+os代码/**/LST/
+build_log.txt
+原gd芯片代码/**/Keil_project/list/
+原gd芯片代码/**/Keil_project/output/
+*.o
+*.d
+*.crf
+*.lst
+*.map
+*.axf
+*.lnp
+*.sct
+*.htm
+*.dep
+*.bak
+*.__i
+*._ia
+*.iex
+# Keil 运行 After Build 用户命令（hex2bin）时在 USER 下生成的批处理（2026-10-12 照 V0 加）
+os代码/**/*.BAT
+
+# ---- Keil 个人界面配置（每台电脑不同） ----
+*.uvgui.*
+*.uvguix.*
+*.uvopt
+*.uvoptx
+
+# ---- 工具生成的临时文件 ----
+tools/html_export/work/
+node_modules/
+
+# ---- 备份目录 ----
+DGUS_PROJECT/_backup_*/
+os代码/**/_bak_template/
+
+# ---- 其他 ----
+~$*
+tools/主控模拟器/通讯记录_*.txt
+
+# ---- 编辑器工作区（VS Code 打开文件夹时生成，和工程无关；2026-10-06 照 V0 加） ----
+*.code-workspace
+
+# ---- Altium 自动保存的历史备份（打开迪文资料里的 PCB 时生成；2026-10-12 照 V0 加） ----
+迪文资料/History/

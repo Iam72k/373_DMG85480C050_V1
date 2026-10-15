@@ -1,0 +1,66 @@
+// 373 钉扣机操作面板 OS 程序流程（T5L 8051 核）
+digraph OS {
+  rankdir=TB; nodesep=0.35; ranksep=0.4; compound=true;
+  labelloc=t; fontsize=20; label="373 钉扣机操作面板 OS 程序流程（T5L 8051 核）";
+  node [shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", fontname="Microsoft YaHei, Noto Sans CJK SC, SimSun, sans-serif", fontsize=12];
+  edge [color="#555555", fontname="Microsoft YaHei, Noto Sans CJK SC, SimSun, sans-serif", fontsize=11];
+
+  // ---------- 上电初始化 ----------
+  start [label="上电 / 看门狗复位", shape=oval, fillcolor="#d4edda", color="#2e7d32"];
+  init1 [label="sys_init\nCPU 寄存器 + 1ms 定时器"];
+  init2 [label="store_init\nFlash 有合法数据则加载，\n否则装默认表并写回"];
+  p25   [label="P25 磨合 ≠ 0 ?", shape=diamond, fillcolor="#fff3cd", color="#b8860b"];
+  p25s  [label="param_set P25 = 0\n（磨合不跨断电保留）"];
+  init3 [label="proto_init\n开 UART2，握手命令入队：\nB1 → B2 P111 → B2 P112 → A1 → D0"];
+  init4 [label="home_init\n上电为准备前，排 D1 禁止运行"];
+  init5 [label="ui_init  页面栈 = 首页"];
+  init6 [label="welcome_start\n欢迎页 4 帧 × 0.5 秒"];
+  start -> init1 -> init2 -> p25;
+  p25 -> p25s [label="是"];
+  p25 -> init3 [label="否"];
+  p25s -> init3;
+  init3 -> init4 -> init5 -> init6;
+
+  // ---------- 1ms 中断 ----------
+  subgraph cluster_isr {
+    label="1ms 定时器中断  Time1ms_syscount"; style="rounded,dashed"; color="#999999"; fontsize=13;
+    isr1 [label="uart_tick_1ms\n串口帧尾（空闲）计时", fillcolor="#f3e8ff", color="#7b4fa5"];
+    isr2 [label="计数到 10 / 50 / 200 / 1000 ms\n置 Time10ms / 50ms / 200ms / 1s 标志", fillcolor="#f3e8ff", color="#7b4fa5"];
+    isr1 -> isr2;
+  }
+
+  // ---------- 主循环 ----------
+  subgraph cluster_main {
+    label="主循环  while(1) → task_scheduler"; style=rounded; color="#4a6fa5"; fontsize=13;
+    wdt [label="WDT_FEED  喂看门狗"];
+    f10 [label="10ms 标志?", shape=diamond, fillcolor="#fff3cd", color="#b8860b"];
+    a10 [label="store_tick  停手 1 秒写 Flash\nproto_tick_recv  校验应答并出队\nproto_tick_send  组帧发送 / 超时重发"];
+    w10 [label="欢迎页播放中?", shape=diamond, fillcolor="#fff3cd", color="#b8860b"];
+    w10a [label="welcome_tick_10ms"];
+    w10b [label="ui_tick_10ms\n读 VP_KEY 按键 + 长按连发\n分派给首页或当前页"];
+    f50 [label="50ms 标志?", shape=diamond, fillcolor="#fff3cd", color="#b8860b"];
+    w50 [label="欢迎页播放中?", shape=diamond, fillcolor="#fff3cd", color="#b8860b"];
+    w50a [label="welcome_tick_50ms  换帧"];
+    w50b [label="ui_tick_50ms\n故障 / 计件报警检测，发 D1\n刷新当前页显示"];
+    f200 [label="200ms 标志?", shape=diamond, fillcolor="#fff3cd", color="#b8860b"];
+    a200 [label="proto_tick_poll\n握手完成且队列空 → 排 C2\n（角度测试页改排 C4）"];
+
+    wdt -> f10;
+    f10 -> a10 [label="是"]; f10 -> f50 [label="否"];
+    a10 -> w10;
+    w10 -> w10a [label="是"]; w10 -> w10b [label="否"];
+    w10a -> f50; w10b -> f50;
+    f50 -> w50 [label="是"]; f50 -> f200 [label="否"];
+    w50 -> w50a [label="是"]; w50 -> w50b [label="否"];
+    w50a -> f200; w50b -> f200;
+    f200 -> a200 [label="是"];
+    a200 -> wdt [label="下一圈"];
+    f200 -> wdt [label="否"];
+  }
+
+  err [label="link_fail\n判 E-07 通讯故障，停止发送\n（重新上电才恢复）", fillcolor="#f8d7da", color="#c62828"];
+
+  init6 -> wdt [lhead=cluster_main];
+  isr2 -> f10 [style=dashed, color="#7b4fa5", label="置标志", constraint=false];
+  a10 -> err [style=dashed, color="#c62828", label="连续 10 次\n无应答", constraint=false];
+}

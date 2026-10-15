@@ -1,0 +1,1189 @@
+<title>373 钉扣机界面 · 经典面板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap">
+<style>
+/* ---------- 外部框架（跟随查看者主题） ---------- */
+:root{
+  --ground:#e8ecf1; --panel:#ffffff; --ink:#16202b; --muted:#5b6a7a; --line:#d2d9e1; --accent:#1c6fc4;
+  --bezel:#15181c; --mono:"JetBrains Mono",Consolas,monospace;
+  --sans:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  --num:"Barlow Semi Condensed","Bahnschrift","Arial Narrow",sans-serif;
+  --run-chip:#1c6fc4; --stop-chip:#d4552a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){color-scheme:dark;--ground:#0f141a;--panel:#171e26;--ink:#e2e8ef;--muted:#96a4b3;--line:#27313c;--accent:#5aa6ea;--bezel:#040506}
+}
+:root[data-theme="dark"]{color-scheme:dark;--ground:#0f141a;--panel:#171e26;--ink:#e2e8ef;--muted:#96a4b3;--line:#27313c;--accent:#5aa6ea;--bezel:#040506}
+[hidden]{display:none!important}
+body{background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:14px;margin:0}
+.wrap{max-width:1060px;margin:0 auto;padding-inline:16px;padding-block:20px 32px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end}
+.top h1{margin:0;font-size:20px;font-weight:700;text-wrap:balance}
+.top p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.top .chips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:500;border:1px solid var(--line);color:var(--ink)}
+.chip.run{background:var(--run-chip);border-color:transparent;color:#fff}
+.chip.stop{background:var(--stop-chip);border-color:transparent;color:#fff}
+.main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:840px){.main{grid-template-columns:minmax(0,1fr)}}
+.device{background:var(--bezel);border-radius:30px;padding:16px 14px 24px;width:fit-content;max-width:100%;box-sizing:border-box;margin-inline:auto;
+  box-shadow:0 20px 40px -20px rgba(0,0,0,.45)}
+.vp{overflow:hidden;border-radius:6px;position:relative}
+aside{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card h2{margin:0;font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card button,.card select{font:inherit;font-size:13px;padding:6px 10px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.card button:hover{border-color:var(--accent)}
+.card button:focus-visible,.card select:focus-visible,.card input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.card label{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+.jump{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.jump button{text-align:left;display:flex;gap:7px;align-items:center}
+.jump button.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}.dot.run{background:var(--run-chip)}.dot.stop{background:var(--stop-chip)}
+.crumb{font-size:13px;color:var(--muted);line-height:1.6}
+.log{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:12px;line-height:1.7;max-height:230px;overflow:auto;font-variant-numeric:tabular-nums}
+.log li{display:flex;gap:10px;border-bottom:1px dashed var(--line)}
+.log .n{color:var(--muted);min-width:2.4em}.log .c{color:var(--accent);font-weight:600}.log .p{color:var(--muted);margin-left:auto;white-space:nowrap}
+.note{margin:0;font-size:12px;color:var(--muted);line-height:1.6}
+
+/* ---------- 屏幕 480×854 ---------- */
+#screen{width:480px;height:854px;position:relative;overflow:hidden;transform-origin:0 0;color:#fff;
+  font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;
+  --deep:#0a2f5c; --bgA:#0a2f5c; --bgB:#1c6fc4; --glow:rgba(120,196,255,.38); --live:#7cf5b0}
+#screen.stop{--deep:#7e230c; --bgA:#7e230c; --bgB:#de5a28; --glow:rgba(255,196,140,.40); --live:#ffe0c8}
+#screen{background:radial-gradient(120% 60% at 100% 0%,var(--glow),transparent 60%),linear-gradient(165deg,var(--bgA) 0%,var(--bgB) 100%)}
+#screen::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(90% 40% at 0% 100%,rgba(0,0,0,.22),transparent 70%)}
+.pg{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 16px 16px;gap:10px;z-index:1}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 状态栏 */
+.sb{height:62px;flex:none;display:flex;align-items:center;gap:12px}
+.sb .ttl{font-size:25px;font-weight:700;letter-spacing:.02em}
+.sb .sub{font-size:14px;color:rgba(255,255,255,.66);margin-top:1px}
+.sb .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);cursor:pointer}
+.d1{display:flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:15px;background:rgba(0,0,0,.2);font-size:16px;border:1px solid rgba(255,255,255,.14)}
+.d1 i{width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.badge{height:30px;padding:0 11px;border-radius:15px;background:rgba(255,255,255,.14);display:flex;align-items:center;font-size:17px;font-weight:600}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--deep);display:grid;place-items:center;font-family:var(--num);font-weight:700;font-size:20px}
+
+/* 卡片与控件 */
+.gl{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.17);border-radius:18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.lab{font-size:16px;color:rgba(255,255,255,.7);letter-spacing:.04em}
+.tap{cursor:pointer;transition:transform .08s,background .15s}
+.tap:active{transform:scale(.97)}
+.tap:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.on{background:#fff!important;color:var(--deep)!important;border-color:#fff!important}
+.on .lab{color:var(--deep);opacity:.7}
+.btn{height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px;font-weight:600;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);cursor:pointer}
+.btn.pri{background:#fff;color:var(--deep);border-color:#fff}
+.btn.dim{opacity:.4;pointer-events:none}
+.rnd{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+  cursor:pointer;font-size:34px;font-weight:500;flex:none}
+.rnd.pri{background:#fff;color:var(--deep)}
+.seg{display:flex;padding:4px;border-radius:14px;background:rgba(0,0,0,.18);gap:4px}
+.seg>div{flex:1;height:40px;border-radius:11px;display:grid;place-items:center;font-size:18px;cursor:pointer;color:rgba(255,255,255,.8)}
+.seg>div.on{font-weight:600}
+.sw{width:54px;height:30px;border-radius:15px;background:rgba(0,0,0,.25);position:relative;cursor:pointer;flex:none;border:1px solid rgba(255,255,255,.2)}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.75);transition:left .15s}
+.sw.on{background:#fff!important}.sw.on::after{left:27px;background:var(--deep)}
+.stp{display:flex;align-items:center;gap:10px}
+.stp .v{min-width:92px;text-align:center;font-size:36px;font-weight:600}
+.li{display:flex;align-items:center;gap:12px;padding:0 14px;min-height:60px;border-bottom:1px solid rgba(255,255,255,.1)}
+.li:last-child{border-bottom:none}
+.li .t{font-size:19px}.li .s{font-size:14px;color:rgba(255,255,255,.6);margin-top:2px}
+.li .end{margin-left:auto;display:flex;align-items:center;gap:10px}
+.code{font-family:var(--num);font-size:18px;font-weight:600;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.2);min-width:52px;text-align:center}
+.foot{margin-top:auto;display:flex;gap:10px}.foot>*{flex:1}
+.grid{display:grid;gap:10px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kp>div{height:60px;border-radius:15px;display:grid;place-items:center;font-family:var(--num);font-size:36px;font-weight:600;cursor:pointer;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+.kp>div:active{background:rgba(255,255,255,.3)}
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);z-index:5;background:rgba(10,14,20,.82);color:#fff;
+  padding:10px 18px;border-radius:12px;font-size:19px;width:max-content;max-width:420px;text-align:center;pointer-events:none}
+.lock{position:absolute;inset:62px 0 0 0;z-index:4;background:rgba(0,0,0,.28);display:flex;align-items:flex-start;justify-content:center;pointer-events:none}
+.lock>div{margin-top:10px;background:rgba(0,0,0,.55);padding:8px 16px;border-radius:12px;font-size:17px}
+@media (prefers-reduced-motion:reduce){.tap,.sw::after{transition:none}}
+
+/* 导出单页截图模式 */
+body.export{margin:0;background:#000}
+body.export .wrap>*:not(.main),body.export aside{display:none!important}
+body.export .wrap{padding:0;max-width:none}
+body.export .device{padding:0;border-radius:0;box-shadow:none;background:none;margin:0}
+body.export .vp{border-radius:0}
+#screen .pg,#screen .pg *{font-weight:700!important}
+.scr .top{align-items:stretch;flex-wrap:nowrap}.scr .card{border:0;background:none;border-radius:0;padding:0;gap:0}.scr .foot{margin-top:0}.scr .lab{color:inherit;letter-spacing:normal}.scr{width:480px;height:854px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:16px;box-sizing:border-box}.scr *{box-sizing:border-box}.scr .i{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.scr .top{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:none}.scr .key{height:58px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600}.scr .hero{flex:none;display:flex;align-items:center;gap:10px;height:262px}.scr .discwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;align-self:stretch}.scr .cur{display:flex;align-items:baseline;gap:8px}.scr .cur b{font-size:30px;line-height:1}.scr .cards{width:136px;flex:none;display:flex;flex-direction:column;gap:8px}.scr .card{height:74px;padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;position:relative}.scr .card .lab{display:flex;align-items:center;gap:5px}.scr .card .val{text-align:right}.scr .card .val .num{font-size:28px;font-weight:600}.scr .card .val small{font-size:12px;margin-left:2px;opacity:.7}.scr .lk{opacity:.45}.scr .speed{height:88px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px}.scr .speed .mid{flex:1;text-align:center}.scr .speed .big .num{font-size:44px;font-weight:700;line-height:1.05}.scr .speed .big small{font-size:14px;margin-left:4px;opacity:.7}.scr .rkey{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;flex:none}.scr .rkey.sm{width:44px;height:44px}.scr .dim{opacity:.42}.scr .piece{height:76px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px}.scr .piece .pl{flex:1}.scr .piece .pc{font-size:30px;font-weight:600}.scr .piece .tgt{font-size:15px;opacity:.6}.scr .piece .pr{display:flex;gap:9px;align-items:center}.scr .key.clr{height:44px;width:62px;font-size:15px}.scr .tgs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}.scr .tg{height:64px;display:flex;align-items:center;justify-content:center;position:relative}.scr .tg i{position:absolute;right:9px;top:9px;width:9px;height:9px;border-radius:50%;border:2px solid currentColor}.scr .tg.is-on i{background:currentColor}.scr .qs{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px}.scr .slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:600}.scr .foot{height:80px;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}.scr .ready,.scr .menu{display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:700}.scr{--bg:#c6602f;--btnA:#ffc9a0;--btnB:#e7874b;background:var(--bg);color:#fff;font-family:"Microsoft YaHei","微软雅黑","Noto Sans SC",sans-serif}.scr.run{--bg:#3a8ed0;--btnA:#8fd0ff;--btnB:#1f86e0}.scr .num{font-family:"Microsoft YaHei","微软雅黑",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}.scr .lab{font-size:14px;color:#fff}.scr .key,.scr .tg,.scr .slot,.scr .ready,.scr .menu,.scr .rkey{background:linear-gradient(180deg,var(--btnA),var(--btnB));color:#111;border-radius:0;border-top:3px solid #fff;border-left:3px solid #fff;border-right:3px solid #2b2b2b;border-bottom:3px solid #2b2b2b}.scr .key{font-weight:700}.scr .key.pri,.scr .tg.is-on,.scr .slot.is-on,.scr .ready.is-on{background:linear-gradient(180deg,#fff7b0,#ffd84a);color:#111}.scr .key.dim{background:linear-gradient(180deg,#d6d6d6,#9a9a9a);color:#333;opacity:1}.scr .tg i{border-color:#111}.scr .hero,.scr .qs{background:transparent;border:2px solid rgba(255,255,255,.85);border-radius:0}.scr .card{background:#fff;color:#111;border-radius:0}.scr .card .lab{color:#111}.scr .card.is-on{background:#fffbc2;outline:3px solid #ff3b30;outline-offset:-3px}.scr .lk{opacity:.55}.scr .cur b{color:#fff}.scr .piece{background:#fff;color:#111;border-radius:0}.scr .piece .lab{color:#111}.scr .speed{background:#fff;color:#111;border-radius:0}.scr .speed .lab{color:#111}.scr .rkey.pri{background:linear-gradient(180deg,var(--btnA),var(--btnB));color:#111}.scr .rkey:active{background:linear-gradient(180deg,#fff7b0,#ffd84a)!important;color:#111}.scr .menu{font-weight:700}.scr{display:grid;grid-template-columns:100px 1fr;grid-template-rows:72px 96px 296px 104px 1fr 86px;
+  grid-template-areas:"top top" "piece piece" "tgs hero" "speed speed" "qs qs" "foot foot";gap:8px;padding:10px}.scr .top{grid-area:top}.scr .piece{grid-area:piece}.scr .hero{grid-area:hero}.scr .tgs{grid-area:tgs}.scr .speed{grid-area:speed}.scr .qs{grid-area:qs}.scr .foot{grid-area:foot}.scr .top .key,.scr .piece,.scr .hero,.scr .speed,.scr .foot{height:auto!important}.scr .top,.scr .tgs,.scr .foot{gap:8px}.scr .tgs{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr)}.scr .tgs .tg{height:auto}.scr .top .key{font-size:34px;letter-spacing:0;line-height:1;padding:0 4px;white-space:nowrap}.scr .top .key .i{display:none}.scr .piece{padding:0 10px 0 14px}.scr .piece .pr{display:none}.scr .piece .pl{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px}.scr .piece .lab{display:flex;flex-direction:column;font-size:22px;line-height:1.25;flex:none}.scr .piece .lab .sep{display:none}.scr .piece .pl>div:last-child{white-space:nowrap;line-height:1}.scr .piece .pc{font-size:80px;line-height:.9;letter-spacing:-.01em}.scr .piece .lab .sep,.scr .piece .lab span:last-child,.scr .piece .tgt{display:none}.scr .hero{padding:4px 6px 4px 2px;gap:6px;overflow:hidden}.scr .discwrap{position:relative;flex-direction:row;justify-content:center;align-items:center;gap:0}.scr .disc{line-height:0}.scr .cur{position:absolute;right:2px;bottom:2px}.scr .cur .lab{display:none}.scr .cur b{font-size:24px}.scr .cards{width:124px;align-self:stretch;gap:6px}.scr .card{flex:1;height:auto;min-height:0;padding:6px 8px;align-items:center;justify-content:center;gap:2px}.scr .card .lab{font-size:20px;line-height:1.1;justify-content:center}.scr .card .val{text-align:center;line-height:1}.scr .card .val .num{font-size:42px;line-height:1}.scr .card .val small{display:none}.scr .speed{padding:0;gap:0;overflow:hidden}.scr .speed .rkey{width:96px;height:100%;border-radius:0}.scr .speed .rkey .i{width:40px!important;height:40px!important}.scr .speed .big .num{font-size:64px}.scr .speed .lab{font-size:18px}.scr .speed .big small{font-size:18px}.scr .qs{padding:6px;gap:6px}.scr .slot{gap:2px;justify-content:center;padding:0}.scr .slot .num{font-size:17px;line-height:1.1}.scr .ready{padding:0}.scr .menu .i{display:none}.scr .menu span{font-size:58px;line-height:1;letter-spacing:.06em}.scr{grid-template-rows:80px 96px 296px 110px 1fr 96px}.scr .top{grid-template-columns:repeat(2,1fr)}.scr .qs{grid-template-columns:repeat(3,1fr)}.scr .cur{right:4px;bottom:4px}.scr .cur b{font-size:40px;line-height:1}.scr .card .lab,.scr .speed .lab{font-weight:700}.scr .piece .lab{font-size:34px;font-weight:700}.scr .speed .big small{font-weight:700;opacity:1}
+
+/* ===== 其他页面主题 ===== */
+#screen{--t-bg:#c6602f;--t-ink:#ffffff;--t-soft:#ffe3d2;--t-fg:255,255,255;--t-surf:rgba(255,255,255,.12);--t-line:rgba(255,255,255,.85);--t-ctrl:linear-gradient(180deg,#ffc9a0,#e7874b);--t-ctrl-ink:#111111;--t-ctrl-line:#2b2b2b;--t-pri:linear-gradient(180deg,#fff7b0,#ffd84a);--t-pri-ink:#111111;--t-seg:rgba(0,0,0,.2);--t-shadow:none;--t-ctrl-shadow:none;--t-pri-shadow:none;--t-bar-ink:#ffffff;--t-num-color:inherit;--t-weight:700;--deep:#111111}
+#screen.run{--t-bg:#3a8ed0;--t-ink:#ffffff;--t-soft:#dff0fb;--t-fg:255,255,255;--t-surf:rgba(255,255,255,.12);--t-line:rgba(255,255,255,.85);--t-ctrl:linear-gradient(180deg,#8fd0ff,#1f86e0);--t-ctrl-ink:#111111;--t-ctrl-line:#2b2b2b;--t-pri:linear-gradient(180deg,#fff7b0,#ffd84a);--t-pri-ink:#111111;--t-seg:rgba(0,0,0,.2);--t-shadow:none;--t-ctrl-shadow:none;--t-pri-shadow:none;--t-bar-ink:#ffffff;--t-num-color:inherit;--t-weight:700;--deep:#111111}
+#screen{background:var(--t-bg);color:var(--t-ink)}
+#screen::after{display:none}
+#screen .pg{color:var(--t-ink)}
+#screen .pg .num{font-family:"Microsoft YaHei",sans-serif;color:var(--t-num-color)}
+#screen .pg .sb .ttl,#screen .pg .sb .sub{color:var(--t-bar-ink)}#screen .pg .sb .sub{opacity:.75}
+#screen .pg .lab,#screen .pg .li .s{color:var(--t-soft)}
+#screen .pg .gl{background:var(--t-surf);border:1px solid var(--t-line);border-radius:0;box-shadow:var(--t-shadow)}
+#screen .pg .btn,#screen .pg .rnd,#screen .pg .kp>div,#screen .pg .ib{background:var(--t-ctrl);border:1px solid var(--t-ctrl-line);color:var(--t-ink);box-shadow:var(--t-ctrl-shadow);font-weight:var(--t-weight);color:var(--t-ctrl-ink)}
+#screen .pg .sb .ib{color:var(--t-bar-ink)}
+#screen .pg .btn,#screen .pg .kp>div{border-radius:0}
+#screen .pg .btn.pri,#screen .pg .rnd.pri{background:var(--t-pri);color:var(--t-pri-ink);border-color:var(--t-pri);box-shadow:var(--t-pri-shadow)}
+#screen .pg .on{background:var(--t-pri)!important;color:var(--t-pri-ink)!important;border-color:var(--t-pri)!important;box-shadow:var(--t-pri-shadow)!important}
+#screen .pg .on .lab,#screen .pg .on .num,#screen .pg .on .s{color:var(--t-pri-ink)!important}
+#screen .pg .seg{background:var(--t-seg)}#screen .pg .seg>div{color:var(--t-soft)}
+#screen .pg .sw{background:var(--t-seg);border-color:var(--t-line)}#screen .pg .sw::after{background:var(--t-soft)}#screen .pg .sw.on::after{background:var(--t-pri-ink)}
+#screen .pg .li{border-bottom-color:rgba(var(--t-fg),.12)}
+#screen .pg .code,#screen .pg .d1,#screen .pg .badge{background:var(--t-seg);border-color:var(--t-line);color:var(--t-ink)}
+#screen .pg .d1 i{background:var(--t-pri);box-shadow:none}
+
+#screen .pg .btn,#screen .pg .rnd,#screen .pg .kp>div,#screen .pg .ib{border-top:3px solid #fff;border-left:3px solid #fff;border-right:3px solid #2b2b2b;border-bottom:3px solid #2b2b2b;border-radius:0}
+/* 其他页和首页同一套：容器、列表、数值是白底黑字的方框 */
+#screen .pg .gl{background:#fff;color:#111;border:0;border-radius:0!important;box-shadow:none}
+#screen .pg .gl .lab,#screen .pg .gl .s{color:#555!important}#screen .pg .gl .num,#screen .pg .gl .t{color:#111}
+#screen .pg .gl .li{border-bottom-color:#d8d8d8}
+#screen .pg .code{background:#e6e6e6;color:#111;border:1px solid #9a9a9a;border-radius:0}
+/* 能点的卡片（菜单项、花样格、花型、开关）是立体斜边按键；选中是黄色 */
+#screen .pg .gl.tap{background:var(--t-ctrl);border-top:3px solid #fff;border-left:3px solid #fff;border-right:3px solid #2b2b2b;border-bottom:3px solid #2b2b2b}
+#screen .pg .gl.tap .lab,#screen .pg .gl.tap .s{color:#333!important}
+/* 对孔页的数值卡和首页 X/Y 卡一样：白底框，选中浅黄 + 红框 */
+#screen .pg .gl.tap[data-a="dksel"]{background:#fff;border:0}
+#screen .pg .gl.tap[data-a="dksel"].on{background:#fffbc2!important;outline:3px solid #ff3b30;outline-offset:-3px}
+#screen .pg .seg,#screen .pg .seg>div,#screen .pg .badge,#screen .pg .d1{border-radius:0}
+/* 对孔页：最后一行（加减调整）加高、键和字放大，中间 8 个数值卡跟着变矮 */
+#screen .pg:has([data-a="dkadj"])>.gl:last-child{height:150px;flex:none;padding:10px 14px!important}#screen .pg:has([data-a="dkadj"])>.gl:last-child .rnd{width:80px;height:80px;flex:none}#screen .pg:has([data-a="dkadj"])>.gl:last-child .rnd .i{width:44px!important;height:44px!important;stroke-width:2.8}#screen .pg:has([data-a="dkadj"])>.gl:last-child .lab{font-size:23px!important;font-weight:700;color:#111!important;letter-spacing:-.02em;white-space:nowrap}#screen .pg:has([data-a="dkadj"])>.gl:last-child .num{font-size:60px!important;line-height:1.1}
+/* 对孔页顶部：去掉纽扣，只留两个键左右并排（用户 2026-09-29 要求） */
+#screen .pg .gl:has(>div>[data-a="d0dk"]){padding:10px!important}#screen .pg .gl:has(>div>[data-a="d0dk"])>div:first-child{display:none}#screen .pg .gl:has(>div>[data-a="d0dk"])>div:last-child{flex-direction:row!important;gap:10px!important}#screen .pg .gl:has(>div>[data-a="d0dk"]) .btn{flex:1 1 0;min-width:0;height:76px!important;font-size:26px!important;gap:6px;white-space:nowrap;padding:0 4px}#screen .pg .gl:has(>div>[data-a="d0dk"]) .btn .i{display:none}
+/* 对孔页数值卡：名称加大加粗贴上边，数值贴下边，内边距收小 */
+#screen .pg .gl.tap[data-a="dksel"]{padding:6px 10px 4px!important;justify-content:space-between!important}#screen .pg .gl.tap[data-a="dksel"] .lab{font-size:23px!important;font-weight:700;color:#111!important;opacity:1!important;line-height:1.1}#screen .pg .gl.tap[data-a="dksel"] .num{font-size:46px!important;line-height:1}
+/* 加固缝设置：前加固 / 后加固两块上下平分铺满整页，各行平均拉开 */
+#screen .pg:has([data-a="tog"][data-v="tackF"])>.gl{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 0!important}#screen .pg:has([data-a="tog"][data-v="tackF"])>.gl>.li{flex:1;min-height:0!important;padding:0 8px;gap:8px}
+/* ===== 其他页面统一照用户定好的几页改（2026-09-29）：文字加大加粗、列表行不要图标、按键放大、边距收小 =====
+   已定好不动的页：首页（.scr）、花样选择（.cprow）、花样编辑（.eprow）、对孔（dkadj）、加固缝（tackF 开关）、功能菜单（菜单格子） */
+#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .li{padding:0 8px;gap:8px;min-height:64px}
+#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .li .t{font-size:26px!important;font-weight:700;color:#111;line-height:1.15}
+#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .li .s{font-size:17px!important;font-weight:700;color:#333!important;margin-top:2px}
+#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .li>svg.i{display:none}
+#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .stp{gap:6px}#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .stp .v{font-size:40px;min-width:76px}
+#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .rnd{width:62px;height:62px}#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .rnd .i{width:30px!important;height:30px!important;stroke-width:2.6}
+#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .sw{width:78px;height:42px;border-radius:21px}#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .sw::after{width:32px;height:32px;top:4px;left:4px}#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .sw.on::after{left:40px}
+#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .seg>div{height:52px!important;font-size:22px!important}
+#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .foot .btn{height:74px;font-size:30px;gap:6px;padding:0 4px;white-space:nowrap}#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .foot .btn .i{width:30px!important;height:30px!important;stroke-width:2.6}
+#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"]))>.lab{font-size:22px!important;color:#fff!important}
+#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .gl .lab{font-size:20px!important;font-weight:700;color:#333!important;opacity:1!important}
+#screen .pg:not(:has(.cprow)):not(:has(.eprow)):not(:has([data-a="dkadj"])):not(:has([data-a="tog"][data-v="tackF"])):not(:has(.gl.tap[data-a="mslot"])) .btn:not(.foot .btn):not([data-a="plive"]):not([data-a="psample"]):not([data-a="pstep"]){min-height:64px;height:auto!important;font-size:26px!important}
+/* 参数列表：7 行铺满，编号、数值放大 */
+#screen .pg:has([data-a="lpage"]) .gl>.li{flex:1;min-height:0!important}#screen .pg:has([data-a="lpage"]) .li .code{font-size:25px;min-width:84px;padding:4px 6px;font-weight:700}#screen .pg:has([data-a="lpage"]) .li .end .num{font-size:34px!important;font-weight:700!important}#screen .pg:has([data-a="lpage"]) .foot .num{font-size:28px!important;flex:0 0 108px!important;white-space:nowrap}
+/* 系统调试：不要图标框、说明小字和底部备注，5 行铺满 */
+#screen .pg:has([data-v="act:bx"])>.gl{flex:1;display:flex;flex-direction:column}#screen .pg:has([data-v="act:bx"]) .li{flex:1;min-height:0!important;padding:0 16px}#screen .pg:has([data-v="act:bx"]) .li>div:first-child,#screen .pg:has([data-v="act:bx"]) .li .s,#screen .pg:has([data-v="act:bx"])>.lab{display:none!important}
+/* 踏板参数：4 行铺满；采样键合适大小（模拟键是原型里模拟踩踏板用的，保持小号） */
+#screen .pg:has([data-a="psel"])>.gl:has(>.li){flex:1;display:flex;flex-direction:column}#screen .pg:has([data-a="psel"]) .li{flex:1;min-height:0!important}#screen .pg:has([data-a="psel"]) .li .code{font-size:22px;min-width:44px}#screen .pg:has([data-a="psel"]) .li .end .num{font-size:36px!important;font-weight:700!important}
+#screen .pg .btn[data-a="psample"]{min-height:0!important;height:58px!important;width:84px;font-size:24px!important;padding:0!important}#screen .pg .btn[data-a="plive"]{min-height:0!important;height:40px!important;font-size:15px!important;padding:0 2px!important}#screen .pg:has([data-a="psel"]) .gl:first-of-type .num{font-size:36px!important}
+/* 监控：底部状态格字放大 */
+#screen .pg:has(svg[viewBox="0 0 220 200"]) .grid:last-child>.gl{font-size:21px!important;font-weight:700;height:58px!important}#screen .pg:has(svg[viewBox="0 0 220 200"]) .grid .gl .num{font-size:42px!important}#screen .pg:has([data-v="act:bx"]) .li .t{font-size:32px!important}
+/* 版本信息：不要说明小字，版本号放大 */
+#screen .pg:has(.li .end.num) .li .s{display:none}#screen .pg:has(.li .end.num) .li .end.num{font-size:30px!important;font-weight:700!important}#screen .pg:has(.li .end.num) .li .t{font-size:28px!important}
+/* 参数修改页（所有参数共用）：不要"当前值 · 默认 · 步距"那句、单位和下面的进度条，只显示数值（用户 2026-09-29 要求） */
+#screen .pg:has([data-a="pdef"])>.sb+.gl>div:first-child{display:none!important}#screen .pg:has([data-a="pdef"])>.sb+.gl>div[style*="position:relative"]{display:none}
+/* 参数修改页数字框固定高度：超范围提示出现时下面的按键不移动；超范围数字和提示用大红 */
+#screen .pg:has([data-a="pdef"])>.sb+.gl{height:168px;flex:none;justify-content:center!important;gap:6px!important}#screen .pg:has([data-a="pdef"])>.sb+.gl>div:last-child:not(.num){color:#e60012;font-weight:700;font-size:20px!important}#screen .pg:has([data-a="pdef"])>.sb+.gl>.num[style*="ffd2c2"]{color:#e60012!important}
+#screen .pg .btn[data-a="pstep"]{font-size:30px!important;height:66px}
+/* 计件设置：计件 −1 / 计件 +1 / 清零 三个键放到"当前计件"上面（用户 2026-09-29 要求） */
+#screen .pg:has([data-a="pmode"])>.sb{order:-2}#screen .pg:has([data-a="pmode"])>.foot{order:-1;margin-top:0}
+/* 计件设置：下面的参数块铺满 */
+#screen .pg:has([data-a="pmode"])>.gl:has(>.li){flex:1;display:flex;flex-direction:column}#screen .pg:has([data-a="pmode"])>.gl:has(>.li)>.li{flex:1;min-height:0}
+/* 系统设置语言行：标题后面显示当前语种 */
+#screen .pg .langv{margin-left:12px;padding:0 8px;background:#fffbc2;border:2px solid #111;color:#111;font-size:24px}
+/* 系统设置：两块铺满整页（5 行 : 2 行） */
+#screen .pg:has([data-a="plang"])>.gl:not(:last-child){flex:5;min-height:0;display:flex;flex-direction:column;padding:4px 0!important}#screen .pg:has([data-a="plang"])>.gl:last-child{flex:2;min-height:0;display:flex;flex-direction:column;padding:4px 0!important}#screen .pg:has([data-a="plang"])>.gl>.li{flex:1;min-height:0}#screen .pg:has([data-a="plang"]) .seg{width:220px!important}
+/* 加固缝关闭时参数行整行可点（提示先开启），里面的加减键不响应 */
+#screen .pg .li.tkoff .stp{pointer-events:none}#screen .pg .li.tkoff:active{transform:none}
+/* 加固缝设置：文字全部加大加粗、离方框近一点 */
+#screen .pg:has([data-a="tog"][data-v="tackF"]) .li .t{font-size:28px!important;font-weight:700;color:#111;line-height:1.1}#screen .pg:has([data-a="tog"][data-v="tackF"]) .li:first-child .t{font-size:30px!important}#screen .pg:has([data-a="tog"][data-v="tackF"]) .li .s{font-size:18px!important;font-weight:700;color:#333!important;margin-top:2px}#screen .pg:has([data-a="tog"][data-v="tackF"]) .li>.i{width:34px!important;height:34px!important;stroke-width:2.4}#screen .pg:has([data-a="tog"][data-v="tackF"]) .stp{gap:6px}#screen .pg:has([data-a="tog"][data-v="tackF"]) .stp .v{font-size:46px;min-width:84px}#screen .pg:has([data-a="tog"][data-v="tackF"]) .rnd{width:68px;height:68px}#screen .pg:has([data-a="tog"][data-v="tackF"]) .rnd .i{width:32px!important;height:32px!important;stroke-width:2.6}#screen .pg:has([data-a="tog"][data-v="tackF"]) .sw{width:78px;height:42px;border-radius:21px}#screen .pg:has([data-a="tog"][data-v="tackF"]) .sw::after{width:32px;height:32px;top:4px;left:4px}#screen .pg:has([data-a="tog"][data-v="tackF"]) .sw.on::after{left:40px}
+/* 所有页面右上角不显示运行状态（禁止运行 / 允许运行），用户 2026-09-29 要求 */
+#screen .pg .d1{display:none}
+/* 花样选择（choicePaged）：每页 4 个，每个一整行，左边大纽扣，右边花样号 + 花型名 */
+#screen .pg .cprow{display:flex;align-items:center;gap:26px;padding:0 26px;min-height:0;overflow:hidden}#screen .pg .cprow svg{flex:none}#screen .pg .cprow .cpno{font-size:52px;line-height:1}#screen .pg .cprow .cpnm{font-size:24px;color:#333;margin-top:6px}#screen .pg .cprow .cpfix{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:19px;color:#8a1c00}#screen .pg .cprow .cpfix .i{stroke-width:2.6}
+/* 选中固定花样时"编辑此花样"变灰（和首页锁定键一样） */
+#screen .pg .btn.lkd{background:linear-gradient(180deg,#d6d6d6,#9a9a9a)!important;color:#555!important}
+/* 所有页面：左上返回键 64px（和花样选择页一样），页头加高；右上角花样号加大 */
+#screen .pg .sb{height:84px}#screen .pg .sb .ib{width:64px;height:64px}#screen .pg .sb .ib .i{width:38px!important;height:38px!important;stroke-width:2.6}#screen .pg .sb .ttl{font-size:32px}#screen .pg .sb .badge{height:50px;padding:0 14px;font-size:32px}
+/* 花样选择、花样编辑页：底部按键加大，文字贴近方框 */
+#screen .pg:is(:has(.cprow),:has(.eprow)) .foot .btn{height:78px;font-size:33px;gap:6px;padding:0 4px;white-space:nowrap}#screen .pg:is(:has(.cprow),:has(.eprow)) .foot .btn .i{width:34px!important;height:34px!important;stroke-width:2.6}#screen .pg:is(:has(.cprow),:has(.eprow)) .foot .num{font-size:36px!important;flex:0 0 96px!important;text-align:center}
+/* 花样编辑（editPaged）：钉扣花型每页 5 个，一行一个，纽扣 + 花型名 */
+#screen .pg .eprow{display:flex;align-items:center;gap:22px;padding:0 22px;min-height:0;overflow:hidden}#screen .pg .eprow svg{flex:none}#screen .pg .eprow .epnm{font-size:30px;color:#111}#screen .pg .eptl{font-size:38px!important;line-height:1;white-space:nowrap}#screen .pg:has(.eptl) .li{min-height:96px}#screen .pg:has(.eptl) .li .rnd{width:76px;height:76px}#screen .pg:has(.eptl) .li .rnd .i{width:36px!important;height:36px!important;stroke-width:2.6}#screen .pg:has(.eptl) .li .stp{gap:8px}#screen .pg:has(.eptl) .li .stp .v{font-size:44px;width:118px;min-width:118px}#screen .pg:has(.eptl) .gl:has(.eptl){padding:6px 10px 6px 16px!important}#screen .pg .eplabrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}#screen .pg .epsave{height:64px;width:170px;flex:none;font-size:32px;gap:6px}#screen .pg .epsave .i{width:32px!important;height:32px!important;stroke-width:2.8}#screen .pg .eplab{font-size:28px!important;color:#fff!important}
+/* 功能菜单页准备后的背景单独用浅天蓝（用户截图取色，其他页面还是 #3a8ed0）；菜单格子只在功能菜单页出现，用它来认页面 */
+#screen.run:has(.gl.tap[data-a="mslot"]){background:#8cc4ef}#screen.run:has(.gl.tap[data-a="mslot"]) .pg>.lab{color:#0f355f!important}
+/* 功能菜单的空格（MENU_CFG 里填 ''）：只显示底色，不画按键 */
+#screen .pg .mslot0{background:none;border:0}
+/* 功能菜单：参数 / 快捷设置 / 维护三块平分整页，每块固定两行 × 3 格（空格子先留位置），分区标题加粗加大（用户 2026-09-29） */
+#screen .pg:has(.gl.tap[data-a="mslot"])>.grid{flex:1;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:0!important;gap:7px!important}#screen .pg:has(.gl.tap[data-a="mslot"])>.grid>.gl.tap{min-height:0;overflow:hidden;padding:3px 7px 3px!important;justify-content:center!important;gap:1px!important}#screen .pg:has(.gl.tap[data-a="mslot"]) .gl.tap .i{width:24px!important;height:24px!important}#screen .pg:has(.gl.tap[data-a="mslot"]) .gl.tap>div>div:first-child{font-size:27px!important}#screen .pg:has(.gl.tap[data-a="mslot"]) .gl.tap>div>div:last-child{font-size:14px!important}#screen .pg:has(.gl.tap[data-a="mslot"])>.lab{font-size:28px!important;font-weight:700;margin-top:0!important;line-height:1.1}
+/* 功能菜单格子（用户 2026-09-29 逐步定）：文字尽量大、贴近按钮框，黑字；底色和页面同色系（橘 / 蓝）但浅一点，和背景区分开；靠加粗的立体斜边 + 外圈黑线让方框明显 */
+#screen .pg .gl.tap[data-a="mslot"]{padding:6px 7px 5px!important;gap:2px!important;background:rgba(255,255,255,.2);color:#111;border-width:4px!important;border-style:solid;border-top-color:#ffffff;border-left-color:#ffffff;border-right-color:#1a1a1a;border-bottom-color:#1a1a1a;box-shadow:0 0 0 1px #1a1a1a}
+#screen .pg .gl.tap[data-a="mslot"] .i{width:32px!important;height:32px!important;stroke-width:2.2}
+#screen .pg .gl.tap[data-a="mslot"]>div>div:first-child{font-size:28px!important;line-height:1.1;color:#111}
+#screen .pg .gl.tap[data-a="mslot"]>div>div:last-child{font-size:15px!important;opacity:1!important;color:#1a1a1a!important;margin-top:1px!important;letter-spacing:-.02em;white-space:nowrap}
+
+
+.card:has(#lang){display:none}
+#screen>.scr{position:absolute;inset:0}
+
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>373 钉扣机界面 · 经典面板</h1>
+      <p>迪文 DMG85480C050 · 480 × 854 竖屏 · 页面跳转原型（不含通讯）</p>
+    </div>
+    <div class="chips">
+      <span class="chip" id="cName">首页</span>
+      <span class="chip run" id="cD1">D1 = 0 允许运行</span>
+    </div>
+  </header>
+  <div class="main">
+    <div class="device"><div class="vp" id="vp"><div id="screen" class="run"></div></div></div>
+    <aside>
+      <div class="card">
+        <h2>当前路径</h2>
+        <div class="crumb" id="crumb"></div>
+      </div>
+      <div class="card">
+        <h2>机型</h2>
+        <div class="row">
+          <select id="mach" aria-label="机型">
+            <option value="373">A565 通用</option>
+            <option value="PK">A608 东昂</option>
+            <option value="NW">A622 纽王</option>
+          </select>
+          <span class="note">影响首页开关、花样编号、对孔页项目数、原点步距、二级密码</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>语言（K20）</h2>
+        <div class="row">
+          <select id="lang" aria-label="语言">
+            <option value="1">中文</option>
+            <option value="2">English</option>
+          </select>
+          <span class="note">目前只有首页和欢迎页有英文</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>模拟主控</h2>
+        <div class="row">
+          <button type="button" data-sim="err">故障 E-40</button>
+          <button type="button" data-sim="e7">通讯故障 E-07</button>
+          <button type="button" data-sim="e27">电源关闭 E-27</button>
+          <button type="button" data-sim="alarm">计件报警</button>
+          <button type="button" data-sim="home">回到首页</button>
+          <button type="button" data-sim="boot">重新开机</button>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="simRun"> 主控运行中（首页锁定）</label>
+          <label><input type="checkbox" id="simHome" checked> 主控上电能回到初始位置（改了点"重新开机"）</label>
+          <label><input type="checkbox" id="simPsw"> 已输入二级密码</label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>将要下发的命令</h2>
+        <ul class="log" id="log"></ul>
+        <p class="note">只记录每个操作对应的主控命令，不实际发送。橘红 / 蓝色切换时自动记录 D1。</p>
+      </div>
+      <div class="card">
+        <h2>全部页面</h2>
+        <div class="jump" id="jump"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+/* ================= 图标 ================= */
+const P = {
+  back:'M15 5l-7 7 7 7', right:'M9 5l7 7-7 7', plus:'M12 5v14M5 12h14', minus:'M5 12h14', check:'M5 12l5 5 9-10',
+  home:'M3 11l9-7 9 7v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  target:'M12 3v4M12 17v4M3 12h4M17 12h4M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0',
+  reset:'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4',
+  menu:'M4 6h16M4 12h16M4 18h16',
+  gauge:'M4 17a8 8 0 1 1 16 0M12 17l4-5',
+  lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  sliders:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+  info:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7.5v.5',
+  wrench:'M14.5 5.5a4 4 0 0 0-5.2 5.2L4 16l4 4 5.3-5.3a4 4 0 0 0 5.2-5.2l-2.6 2.6-2.8-.6-.6-2.8z',
+  restore:'M3 12a9 9 0 1 0 2.6-6.4M3 4v4h4M12 8v4l3 2',
+  alert:'M12 4l9 16H3zM12 10v4M12 17v.5',
+  counter:'M9 4L7 20M17 4l-2 16M4 9h16M3 15h16',
+  needle:'M12 2v15l-1.5 5M12 2c1 0 1.5 .8 1.5 2v13M11 5.5h2',
+  speed:'M5 17a7 7 0 1 1 14 0M12 17l3-6M8 8l1 1M16 8l-1 1',
+  lamp:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
+  sweep:'M3 9c3 0 3-3 6-3s3 3 6 3 3-3 6-3M3 17c3 0 3-3 6-3s3 3 6 3 3-3 6-3',
+  tackF:'M3 16l2.5-8L8 16l2.5-8L13 16M16 12h5M18.5 9.5L21 12l-2.5 2.5',
+  tackB:'M21 16l-2.5-8L16 16l-2.5-8L11 16M8 12H3M5.5 9.5L3 12l2.5 2.5',
+  foot:'M7 3v9h5l7 4v2H5v-2l2-1',
+  pedal:'M4 19h16M6 16l12-6M12 13v6',
+  angle:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 12V5M12 12l5 3',
+  scissors:'M6 7m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M6 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M8.5 8.5L20 19M8.5 15.5L20 5',
+  origin:'M12 2v5M12 17v5M2 12h5M17 12h5M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  thread:'M4 20c4-8 12-8 16-16M7 20c3-5 8-6 13-10',
+  globe:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  vol:'M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',
+  sun:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  cycle:'M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4',
+  bs:'M9 6h11v12H9l-6-6zM12 10l4 4M16 10l-4 4',
+  play:'M8 5v14l11-7z', stop:'M7 7h10v10H7z', edit:'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  chip:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+  power:'M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0',
+};
+/* 首页开关的纯图标：不带文字，靠图形表达含义
+ *   前加固：带方向箭头的缝线，加粗的"之"字加固针脚在起点
+ *   后加固：同一条缝线，加固针脚在终点
+ *   机头灯：吊灯灯罩向下打光
+ *   扫线  ：机针下方一道扫过的弧形箭头，带一截被扫开的线头
+ *   结束重针 / 压脚：东昂机型的两个按钮 */
+const TGI = {
+  tackF: `<path d="M6 8l3 20 3-20 3 20" stroke-width="3.2"/><path d="M18 18h22" stroke-dasharray="4 3"/><path d="M36 12l6 6-6 6"/>`,
+  tackB: `<path d="M5 18h19" stroke-dasharray="4 3"/><path d="M27 8l3 20 3-20 3 20" stroke-width="3.2"/><path d="M38 12l6 6-6 6"/>`,
+  led:   `<path d="M24 2v6"/><path d="M13 19c0-6 5-11 11-11s11 5 11 11z" fill="currentColor" fill-opacity=".25"/><path d="M17 25l-4 7M24 25v8M31 25l4 7"/>`,
+  sx:    `<path d="M24 1v15l-1.5 4"/><path d="M22.5 5h3"/><path d="M9 24c6 8 22 8 30 0"/><path d="M33 21l6 3-3 6"/><path d="M6 15l4 3M5 21h4" opacity=".7"/>`,
+  jscz:  `<path d="M5 18h24"/><path d="M31 8l3 20 3-20 3 20" stroke-width="3.2"/><path d="M9 12l-5 6 5 6"/>`,
+  yjq:   `<path d="M20 2v14h8l12 8v4H10v-4l5-2"/><path d="M24 30v5M18 30v5M30 30v5"/>`
+};
+/* 准备键图标：缝纫机机头，不带文字 */
+const MACHINE_ICON = (s = 80) => `<svg viewBox="0 0 48 36" aria-hidden="true" style="width:${s}px;height:${s * .75}px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round">
+  <path d="M3 32h42"/>
+  <path d="M9 32V11a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v7h-8v-4H17v18z" fill="currentColor" fill-opacity=".22"/>
+  <circle cx="7" cy="12" r="3"/>
+  <path d="M39 18v8"/><path d="M36 27h7"/>
+  <path d="M26 10h8" opacity=".6"/>
+</svg>`;
+
+const tgIcon = (k, s = 58) => `<svg viewBox="0 0 48 36" style="width:${s}px;height:${s * .75}px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round">${TGI[k]}</svg>`;
+
+const ic = (n, s = 22) => `<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px"><path d="${P[n]}"/></svg>`;
+
+/* 纽扣花型：按 UI素材/34_纽扣图标 的 1.jpg ~ 13.jpg 顺序，对应花型 0 ~ 12
+ * 孔位 H4：0 左上 1 右上 2 左下 3 右下 */
+const H4 = [[34,34],[66,34],[34,66],[66,66]];
+const SH = [
+  {h:[[31,50],[69,50]],s:[[0,1]],n:'二眼横'},                                   /* 1.jpg  */
+  {h:H4,s:[[0,1],[1,3],[3,2]],n:'コ 形'},                                       /* 2.jpg  */
+  {h:H4,s:[[0,3],[2,1],[1,3]],n:'交叉加边'},                                    /* 3.jpg  */
+  {h:H4,s:[[0,1],[1,2],[2,3]],n:'Z 形'},                                        /* 4.jpg  */
+  {h:[[50,31],[50,69]],s:[[0,1]],n:'二眼竖'},                                   /* 5.jpg  */
+  {h:[[50,27],[50,50],[50,73]],s:[[0,1],[1,2]],n:'三眼竖'},                     /* 6.jpg  */
+  {h:H4,s:[[0,3]],n:'左斜线'},                                                  /* 7.jpg  */
+  {h:H4,s:[[1,2]],n:'右斜线'},                                                  /* 8.jpg  */
+  {h:[[50,31],[31,67],[69,67]],s:[[0,1],[1,2],[2,0]],n:'三角'},                 /* 9.jpg  */
+  {h:H4,s:[[0,1],[2,3]],n:'双横'},                                              /* 10.jpg */
+  {h:H4,s:[[0,3],[1,2]],n:'交叉'},                                              /* 11.jpg */
+  {h:[[31,50],[66,31],[66,69]],s:[[1,0],[0,2]],n:'< 形'},                       /* 12.jpg */
+  {h:[[34,31],[69,50],[34,69]],s:[[0,1],[1,2]],n:'> 形'}                        /* 13.jpg */
+];
+let gid = 0;
+function disc(k, size){ return discP(k, size, window.STYLE_OPT.pal); }   /* 风格版：按风格配色 */
+
+/* 开机欢迎页 4 帧（UI素材/欢迎页面/欢迎页_01~04.jpg，嵌入为 data URI） */
+/* 欢迎页（2026-10-01 用户定稿，所有语言共用 4 帧，不放文字）：上半橘（准备前）下半蓝（准备后），斜向布料拼缝；
+ * 上面缝纫机（首页"准备"键 MACHINE_ICON 的造型放大），针 4 帧依次 上 / 下 / 上 / 下；
+ * 下面黄色四孔钮扣，红线按 Z 字顺序（左上 → 右上 → 左下 → 右下）一帧缝一段，代替进度条。
+ * 原来嵌在这里的中英文欢迎页位图已去掉（git 历史里有） */
+const WELCOME_FRAMES = 4;
+const WELCOME_MS = 500;    /* 每帧停留 0.5 秒，4 帧共 2 秒后进首页 */
+
+/* ================= 数据（示例值，参数以用户整理的三机型表为准） ================= */
+const PAR = {};
+[
+ [1,0,'最大缝纫速度',160,2500,20,1200,'RPM'],[2,0,'最低转速',160,800,10,250,'RPM'],[11,0,'慢启动设定',0,1,1,0,'0 禁用 / 1 启用'],
+ [12,0,'慢启动针数',1,30,1,2,''],[13,0,'慢启动速度',200,1500,1,1400,'RPM'],[19,0,'计数加减方式',0,1,1,1,'0 只减 / 1 可加减'],
+ [20,0,'中英文切换',1,2,1,1,'1 中文 / 2 英文'],[21,0,'语音音量',0,30,1,20,''],[23,0,'LED 灯亮度',0,5,1,5,''],[24,0,'屏幕背光亮度',1,10,1,5,''],
+ [25,0,'自动磨合运行',0,1,1,0,'0 关闭 / 1 启动'],[26,0,'磨合间隔时间',10,100,1,20,'×0.1s'],[27,0,'计件值设定',0,60000,1,60000,''],
+ [28,0,'计件模式',0,2,1,1,'0 关 / 1 循环加 / 2 循环减'],[29,0,'计件倍率',1,99,1,1,''],
+ [31,1,'剪线电磁铁开关',0,1,1,1,'0 禁用 / 1 启用'],[34,1,'上停针角度',-30,30,1,-5,'°  实时显示主控角度'],[36,1,'剪线动作延迟时间',0,2000,1,0,'ms'],
+ [37,1,'剪线角度',30,330,1,270,'°'],[38,1,'剪线全功率时间',10,1000,1,110,'ms'],[39,1,'剪线动作总时间',10,2000,1,120,'ms'],
+ [40,1,'剪刀维持功率',1,100,1,50,'%'],[41,1,'剪刀释放保护时间',20,800,1,35,'ms'],[46,1,'拨线延时启动时间',0,2000,1,35,'ms'],
+ [47,1,'拨线动作时间',10,2000,1,20,'ms'],[48,1,'拨线全功率时间',10,990,1,80,'ms'],[50,1,'拨线维持功率',1,100,1,25,'%'],
+ [51,1,'拨线释放保护时间',20,800,1,25,'ms'],[55,1,'拨线电磁铁开启',0,1,1,1,'0 关 / 1 开'],[56,1,'压脚延时启动时间',0,2000,1,0,'ms'],
+ [57,1,'压脚动作行程',550,700,1,630,'脉冲'],[58,1,'压脚全功率时间',10,990,1,200,'ms'],[60,1,'压脚维持功率',1,90,1,60,'%'],
+ [61,1,'压脚释放保护时间',0,200,1,10,'ms'],[62,1,'压脚保护时间',1,300,1,100,'s'],[70,1,'电机最大电流',50,600,1,350,'×10mA'],
+ [71,1,'最高速度锁定',160,2500,1,2300,'RPM'],[72,1,'系统密码',0,9999,1,1238,'只读'],[80,1,'步进抬压脚速度',10,500,1,500,''],
+ [81,1,'步进放压脚速度',10,500,1,400,''],[87,1,'抬压脚加速曲线',10,5000,1,800,''],[88,1,'抬压脚减速曲线',10,5000,1,800,''],
+ [89,1,'放压脚加速曲线',10,5000,1,800,''],[90,1,'放压脚减速曲线',10,5000,1,500,''],[91,1,'步进压脚最大速度',10,900,1,500,''],
+ [101,1,'X 电机起针同步角度',0,359,1,225,'°'],[103,1,'Y 电机起针同步角度',0,359,1,225,'°'],[106,1,'X 加速曲线',50,6200,1,2400,''],
+ [107,1,'X 减速曲线',50,6200,1,1500,''],[108,1,'Y 加速曲线',50,6200,1,1500,''],[109,1,'Y 减速曲线',50,6200,1,1500,''],
+ [111,1,'前加固缝针数',1,4,1,1,''],[112,1,'后加固缝针数',1,4,1,1,''],[113,1,'前加固缝 X 间距',-100,100,1,20,''],
+ [114,1,'后加固缝 X 间距',-100,100,1,20,''],[115,1,'前加固缝 Y 间距',-100,100,1,20,''],[116,1,'后加固缝 Y 间距',-100,100,1,20,''],
+ [117,1,'起缝加固针开启',0,1,1,0,''],[118,1,'起缝加固针挂载针序',0,99,1,0,''],[119,1,'起缝加固针 X 偏移',-100,100,1,20,''],
+ [120,1,'起缝加固针 Y 偏移',-100,100,1,20,''],[121,1,'X 电机方向',0,1,1,0,'0 正向 / 1 反向'],[122,1,'Y 电机方向',0,1,1,0,'0 正向 / 1 反向'],
+ [128,1,'前加固缝挂载针序',0,99,1,0,''],[129,1,'后加固缝挂载针序',0,99,1,0,''],[130,1,'压脚下落角度',0,800,1,0,''],
+ [131,1,'最后一针模式',0,10,1,2,''],[132,1,'起针点选择',0,10,1,3,''],[133,1,'X 全局花样原点',-800,800,1,10,''],
+ [134,1,'Y 全局花样原点',-800,800,1,420,''],[135,1,'缝纫间隔时间',0,9999,1,0,''],[139,1,'对孔第一针选择',0,9999,1,0,'']
+].forEach(([no,lv,n,mi,ma,st,v,u]) => PAR[no] = {no,lv,n,mi,ma,st,v,df:v,u});
+const L1 = Object.values(PAR).filter(p => p.lv === 0).map(p => p.no);
+const L2 = Object.values(PAR).filter(p => p.lv === 1).map(p => p.no);
+/* 三级参数：一级、二级不显示的全部参数 K1~K270（给调试人员用，用户 2026-10-04 定），由 tools/html_export/params.mjs 按 readme.txt 生成（通用机型）。
+ * K251~K270 是面板内部数据：能改、范围限好，改了只存面板不发主控（K255 改了等于换花样，发 A1） */
+[[3,2,"踏板加速曲线",10,100,1,85,"%"],[4,2,"预留",0,99,1,0,""],[5,2,"预留",0,0,1,0,""],[6,2,"最大X原点位置设定",10,600,1,600,""],[7,2,"最大Y原点位置设定",10,600,1,600,""],[8,2,"预留",0,0,1,0,""],[9,2,"预留",0,0,1,0,""],[10,2,"预留",0,0,1,0,""],[14,2,"最大X缩放值设定",10,9999,1,800,""],[15,2,"最大Y缩放值设定",10,9999,1,800,""],[16,2,"最大X轴补偿量设定",10,9999,1,150,""],[17,2,"最大Y轴补偿量设定",10,9999,1,150,""],[18,2,"最大压脚高度设定",10,100,1,100,""],[19,2,"计数加减方式",0,1,1,0,"0 只能减 / 1 可加减"],[22,2,"电机驱动方向",0,1,1,0,"0 逆时针 / 1 顺时针"],[30,2,"预留",0,0,1,0,""],[32,2,"预留",0,10,1,0,""],[33,2,"电机初始角度",0,359,1,268,"度"],[35,2,"下停针角度",0,359,1,180,"度"],[42,2,"预留",0,0,1,0,""],[43,2,"剪刀动作复位开关使能",0,1,1,0,"0 禁用 / 1 启用"],[44,2,"预留",0,0,1,0,""],[45,2,"预留",0,0,1,0,""],[49,2,"预留",0,0,1,0,""],[52,2,"预留",0,0,1,0,""],[53,2,"预留",0,0,1,0,""],[54,2,"预留",0,0,1,0,""],[59,2,"预留",0,0,1,0,""],[63,2,"夹线全功率",1,100,1,50,""],[64,2,"夹线全功率时间",0,1000,1,10,""],[65,2,"夹线维持功率",1,100,1,20,""],[66,2,"夹线角度",0,359,1,300,""],[67,2,"夹线维持时间",1,2000,1,200,""],[68,2,"夹线动作释放保护时间",5,800,1,10,""],[69,2,"预留",0,0,1,0,""],[73,2,"预留",0,0,1,0,""],[74,2,"预留",0,0,1,0,""],[75,2,"预留",0,0,1,0,""],[76,2,"主电机锁定时间",0,9000,1,2,"*0.125s"],[77,2,"步进原点偏移量",0,320,1,64,"脉冲"],[78,2,"步进剪线进刀速度",10,400,1,120,"缩放比"],[79,2,"预留",0,10,1,0,""],[82,2,"步进剪线进刀加速曲线",10,900,1,500,""],[83,2,"步进剪线进刀减速曲线",10,900,1,500,""],[84,2,"步进剪线退刀加速曲线",10,900,1,500,""],[85,2,"步进剪线退刀减速曲线",10,900,1,500,""],[86,2,"步进剪线最大速度",10,900,1,350,""],[91,2,"步进压脚最大速度",10,900,1,500,""],[92,2,"预留",0,0,1,0,""],[93,2,"预留",0,0,1,0,""],[94,2,"预留",0,0,1,0,""],[95,2,"预留",0,0,1,0,""],[96,2,"预留",0,0,1,0,""],[97,2,"预留",0,0,1,0,""],[98,2,"预留",0,0,1,0,""],[99,2,"预留",0,0,1,0,""],[100,2,"预留",0,0,1,0,""],[102,2,"预留",0,0,1,0,""],[104,2,"预留",0,0,1,0,""],[105,2,"预留",0,0,1,0,""],[110,2,"预留",0,0,1,0,""],[123,2,"踏板下踩最大值",0,0,1,2900,""],[124,2,"踏板下踩一档值",0,0,1,2480,""],[125,2,"踏板归中值",0,0,1,2280,""],[126,2,"踏板后踩值",0,0,1,1850,""],[127,2,"预留",0,9999,1,0,""],[146,2,"预留",0,0,1,0,""],[147,2,"预留",0,0,1,0,""],[148,2,"预留",0,0,1,0,""],[149,2,"预留",0,0,1,0,""],[150,2,"预留",0,0,1,0,""],[151,2,"预留",0,0,1,0,""],[152,2,"预留",0,0,1,0,""],[153,2,"预留",0,0,1,0,""],[154,2,"预留",0,0,1,0,""],[155,2,"预留",0,0,1,0,""],[156,2,"预留",0,0,1,0,""],[157,2,"预留",0,0,1,0,""],[158,2,"预留",0,0,1,0,""],[159,2,"预留",0,0,1,0,""],[160,2,"预留",0,0,1,0,""],[161,2,"预留",0,0,1,0,""],[162,2,"预留",0,0,1,0,""],[163,2,"预留",0,0,1,0,""],[164,2,"预留",0,0,1,0,""],[165,2,"预留",0,0,1,0,""],[166,2,"预留",0,0,1,0,""],[167,2,"预留",0,0,1,0,""],[168,2,"预留",0,0,1,0,""],[169,2,"预留",0,0,1,0,""],[170,2,"预留",0,0,1,0,""],[171,2,"预留",0,0,1,0,""],[172,2,"预留",0,0,1,0,""],[173,2,"预留",0,0,1,0,""],[174,2,"预留",0,0,1,0,""],[175,2,"预留",0,0,1,0,""],[176,2,"预留",0,0,1,0,""],[177,2,"预留",0,0,1,0,""],[178,2,"预留",0,0,1,0,""],[179,2,"预留",0,0,1,0,""],[180,2,"预留",0,0,1,0,""],[181,2,"预留",0,0,1,0,""],[182,2,"预留",0,0,1,0,""],[183,2,"预留",0,0,1,0,""],[184,2,"预留",0,0,1,0,""],[185,2,"预留",0,0,1,0,""],[186,2,"预留",0,0,1,0,""],[187,2,"预留",0,0,1,0,""],[188,2,"预留",0,0,1,0,""],[189,2,"预留",0,0,1,0,""],[190,2,"预留",0,0,1,0,""],[191,2,"预留",0,0,1,0,""],[192,2,"预留",0,0,1,0,""],[193,2,"预留",0,0,1,0,""],[194,2,"预留",0,0,1,0,""],[195,2,"预留",0,0,1,0,""],[196,2,"预留",0,0,1,0,""],[197,2,"预留",0,0,1,0,""],[198,2,"预留",0,0,1,0,""],[199,2,"预留",0,0,1,0,""],[200,2,"预留",0,0,1,0,""],[201,2,"预留",0,0,1,0,""],[202,2,"预留",0,0,1,0,""],[203,2,"预留",0,0,1,0,""],[204,2,"预留",0,0,1,0,""],[205,2,"预留",0,0,1,0,""],[206,2,"预留",0,0,1,0,""],[207,2,"预留",0,0,1,0,""],[208,2,"预留",0,0,1,0,""],[209,2,"预留",0,0,1,0,""],[210,2,"预留",0,0,1,0,""],[211,2,"预留",0,0,1,0,""],[212,2,"预留",0,0,1,0,""],[213,2,"预留",0,0,1,0,""],[214,2,"预留",0,0,1,0,""],[215,2,"预留",0,0,1,0,""],[216,2,"预留",0,0,1,0,""],[217,2,"预留",0,0,1,0,""],[218,2,"预留",0,0,1,0,""],[219,2,"预留",0,0,1,0,""],[220,2,"预留",0,0,1,0,""],[221,2,"预留",0,0,1,0,""],[222,2,"预留",0,0,1,0,""],[223,2,"预留",0,0,1,0,""],[224,2,"预留",0,0,1,0,""],[225,2,"预留",0,0,1,0,""],[226,2,"预留",0,0,1,0,""],[227,2,"预留",0,0,1,0,""],[228,2,"预留",0,0,1,0,""],[229,2,"预留",0,0,1,0,""],[230,2,"预留",0,0,1,0,""],[231,2,"预留",0,0,1,0,""],[232,2,"预留",0,0,1,0,""],[233,2,"预留",0,0,1,0,""],[234,2,"预留",0,0,1,0,""],[235,2,"预留",0,0,1,0,""],[236,2,"预留",0,0,1,0,""],[237,2,"预留",0,0,1,0,""],[238,2,"预留",0,0,1,0,""],[239,2,"预留",0,0,1,0,""],[240,2,"预留",0,0,1,0,""],[241,2,"预留",0,0,1,0,""],[242,2,"预留",0,0,1,0,""],[243,2,"预留",0,0,1,0,""],[244,2,"预留",0,1,1,0,""],[245,2,"预留",0,1,1,0,""],[246,2,"字体颜色调整",0,255,1,0,""],[247,2,"字体颜色调整",0,255,1,0,""],[248,2,"背景颜色调整",0,255,1,255,""],[249,2,"背景颜色调整",0,255,1,255,""],[250,2,"预留",0,0,1,0,""],[251,2,"二级密码",1,9999,1,2014,"面板内部"],[252,2,"预留",0,0,1,0,""],[253,2,"校验码高位",0,255,1,0,"面板内部"],[254,2,"校验码低位",0,255,1,0,"面板内部"],[255,2,"当前花样号",1,23,1,1,"面板内部"],[256,2,"预留",0,0,1,0,""],[257,2,"试用时间低位",0,255,1,0,"面板内部"],[258,2,"试用时间高位",0,255,1,0,"面板内部"],[259,2,"试用密码高位",0,255,1,16,"面板内部"],[260,2,"试用密码低位",0,255,1,0,"面板内部"],[261,2,"预留",0,0,1,0,""],[262,2,"速度比例",0,2500,1,0,"RPM 面板内部"],[263,2,"预留",0,0,1,0,""],[264,2,"底线计数低位",0,255,1,255,"面板内部"],[265,2,"底线计数高位",0,255,1,255,"面板内部"],[266,2,"计件计数备份低位",0,255,1,100,"面板内部"],[267,2,"计件计数备份高位",0,255,1,0,"面板内部"],[268,2,"预留",0,0,1,0,""],[269,2,"计件数低位",0,255,1,0,"面板内部"],[270,2,"计件数高位",0,255,1,0,"面板内部"]].filter(a => !PAR[a[0]]).forEach(([no,lv,n,mi,ma,st,v,u]) => PAR[no] = {no,lv,n,mi,ma,st,v,df:v,u});
+const L3 = Object.values(PAR).filter(p => p.lv === 2).map(p => p.no);
+const GROUPS = {
+  yj:{t:'压脚参数', list:[57,56,58,60,61,62,80,81,87,88,89,90,91]},
+  sx:{t:'扫线参数', list:[46,47,48,50,51]}
+};
+const ERR = {1:'找不到停针位',2:'脚踏板信号错误',4:'电机堵转',5:'主电机硬件过流保护',7:'操作盒通讯故障',12:'剪刀未复位',27:'电源关闭',
+  35:'Y 电机硬件过流保护',36:'Y 电机软件过流',37:'X 电机硬件过流保护',38:'X 电机软件过流',39:'步进通讯故障',40:'Y 电机未找到原点',
+  41:'X 电机未找到原点',42:'Y 电机堵转',43:'X 电机堵转',44:'Y 电机过载',45:'X 电机过载',46:'Y 电机超过最大行程',47:'X 电机超过最大行程',
+  48:'Y 电机电流采样故障',49:'X 电机电流采样故障',50:'抬压脚位置未到位',51:'Z 电机硬件过流',52:'Z 电机软件过流',53:'Z 电机找原点失败',
+  54:'Z 电机堵转',55:'Z 电机过载',56:'Z 电机电流采样故障',57:'步进扩展板通信故障'};
+
+/* 23 个花样位的默认花型，与 OS 工程 store.c 的 patt_def 第一列一致：
+ * 1~9 号花样位依次为花型 0~8（即 34_纽扣图标 的 1.jpg~9.jpg），10~23 号为花型 0 */
+const SLOT_SHAPE = [0,1,2,3,4,5,6,7,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+const S = {
+  m:'373', slot:1, pat:{}, sel:null, tab:'base', dkSel:0,
+  piece:123, pieceMode:1, tackF:true, tackB:false, led:true, sx:false,
+  lang:1, aging:false, pedalSel:1, pedalLive:2280, pedal:[2900,2480,2280,1850],
+  angle:268, angleRun:false, err:40, pswBuf:'', pswErr:false, pswOk:false,
+  listPage:0, listOnly:false, edit:null, buf:null, choose:1, running:false,
+  wIdx:0,       /* 欢迎页当前帧 0~3 */
+  homePos:'ok', /* 上电寻找初始位置：'seek' 正在找（首页锁定、不发 D1）/ 'ok' 找到了 / 'fail' 2 秒没找到（准备键、系统调试不让用）；2026-10-14 用户定 */
+  ready:false   /* 准备状态：false 准备前（橘，D1=1 禁止运行）/ true 准备后（蓝，D1=0 允许运行） */
+};
+function pat(i){ return S.pat[i] || (S.pat[i] = {shape:SLOT_SHAPE[i-1], spd:1600, st:16, xo:0, yo:12, xz:240, yz:240, xc1:0, yc1:0, xc2:0, yc2:0}); }
+const cur = () => pat(S.slot);
+const label = i => 'P' + i;   /* 风格版：花样位统一叫 P1~P23 */
+const isPK = () => S.m === 'PK';
+/* 功能菜单的功能格：键 = 跳转目标（同 go 的参数），值 = [标题, 图标, 小字说明]。
+ * 顺序就是 DGUS 格子图的状态顺序，OS pg_sys.c 的 MF_xxx 编号和它一一对应：新功能只能加在最后 */
+const MENU_FN = {
+  p1: ['一级参数','sliders','操作员参数'], '@p2': ['二级参数','lock','技术员 · 需密码'], '@p3': ['三级参数','lock','隐藏参数 · 需密码'],
+  piece: ['计件设置','counter','P27 / P28 / P29'], tack: ['加固缝','tackF','P111 ~ P116'], sys: ['系统设置','globe','语言 · 音量 · 亮度'],
+  'e:112': ['结束重针','thread','P112 后加固针数'],
+  ver: ['版本信息','chip','面板 / 主控 / 步进'], dbg: ['系统调试','wrench','踏板 · 测试 · 原点'], reset: ['恢复出厂','restore','参数恢复默认'], mon: ['监控','gauge','速度 · 电压']
+};
+/* 三个机型各自的功能菜单配置（用户 2026-10-01 要求）：[参数, 快捷设置, 维护] 三组，每组 6 格（3 列 × 2 行，从左到右、从上到下），
+ * '' = 空格，只显示底色、按了不响应。和 OS pg_sys.c 的 MENU_CFG 保持一致 */
+const MENU_CFG = {
+  373: [['p1','@p2','@p3','','',''], ['piece','tack','sys','','',''], ['ver','dbg','reset','mon','','']],
+  PK:  [['p1','@p2','@p3','','',''], ['piece','tack','sys','e:112','',''], ['ver','dbg','reset','mon','','']],
+  NW:  [['p1','@p2','@p3','','',''], ['piece','tack','sys','','',''], ['ver','dbg','reset','mon','','']]
+};
+/* 中英文（K20：1 中文 / 2 英文）。目前只有首页和欢迎页做了英文，其他页暂时只有中文。
+ * 放文字的区域按英文长度留足空间：DGUS 里中英文是同一个控件的两张图，区域大小由这里决定 */
+const EN = () => false;   /* 风格版只做中文 */
+const tr = (zh, en) => EN() ? en : zh;
+
+/* ================= 通用片段 ================= */
+const d1pill = th => `<div class="d1"><i></i>${th === 'stop' ? '禁止运行' : '允许运行'}</div>`;
+function bar(title, th, opt = {}){
+  return `<div class="sb">${opt.noBack ? '' : `<div class="ib tap" data-a="back" aria-label="返回">${ic('back',22)}</div>`}
+    <div><div class="ttl">${title}</div></div>
+    <div class="r">${opt.badge ? `<div class="badge num">${opt.badge}</div>` : ''}${d1pill(th)}</div></div>`;
+}
+const stepper = (a, v, cls = '') => `<div class="stp"><div class="rnd tap" data-a="${a}" data-v="-1">${ic('minus',22)}</div><div class="v num ${cls}">${v}</div><div class="rnd tap" data-a="${a}" data-v="1">${ic('plus',22)}</div></div>`;
+const keypad = () => `<div class="kp">${['1','2','3','4','5','6','7','8','9','±','0','⌫'].map(k => `<div class="tap" data-a="key" data-v="${k}">${k === '⌫' ? ic('bs',26) : k}</div>`).join('')}</div>`;
+const fmt1 = v => (v / 100).toFixed(1);
+
+const LANG_NAMES = ['', '中文', '英文'];
+window.STYLE_OPT = {"pal":{"a":"#e2e2e2","b":"#9a9a9a","c":"#4a4a4a","ring":"rgba(255,255,255,.35)","hole":"#ffffff","thread":"#e60012","shadow":"rgba(0,0,0,.25)"},"twoTop":true,"qsCount":3,"threadAll":true,"discAll":true,"slot0":1,"labelP":true,"pageFont":1.2,"readyPages":["menu","tack","sys","piece","mon","ver","pwd"],"choicePaged":4,"editPaged":4,"editStepHome":true,"noDiscJump":true,"selTimeout":3000,"dkNoSub":true,"tackClean":true,"tackNoIcon":true,"tackLock":true,"noSub":true,"sysClean":true,"pedalClean":true,"pieceP19":true,"peditWords":true,"peditInherit":true,"keyRestart":true,"level3":"2026","paramK":true,"noYjSx":true,"welcomeDir":"UI素材/欢迎页面/经典面板","p01Speed":true,"jsczPkOnly":true,"allEditable":true,"discSize":214,"slotSize":80,"tgSize":60,"machineSize":108,"cardLabels":["X","Y","针数"]};
+
+let gidP = 0;
+function discP(k, size, pal){
+  const s = SH[k], id = 'gp' + (gidP++), r = s.h.length === 2 ? 10.5 : 8.5;
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+    '<defs><radialGradient id="' + id + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + pal.a + '"/><stop offset=".6" stop-color="' + pal.b + '"/><stop offset="1" stop-color="' + pal.c + '"/></radialGradient></defs>' +
+    '<circle cx="50" cy="53" r="46" fill="' + pal.shadow + '"/><circle cx="50" cy="50" r="46" fill="url(#' + id + ')"/>' +
+    '<circle cx="50" cy="50" r="38" fill="none" stroke="' + pal.ring + '" stroke-width="1.5"/>' +
+    s.h.map(([x,y]) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + pal.hole + '"/>').join('') +
+    s.s.map(([a,b]) => '<line x1="' + s.h[a][0] + '" y1="' + s.h[a][1] + '" x2="' + s.h[b][0] + '" y2="' + s.h[b][1] + '" stroke="' + pal.thread + '" stroke-width="7" stroke-linecap="round"/>').join('') +
+    '</svg>';
+}
+
+/* ================= 页面 ================= */
+const PAGES = {
+welcome: {n:'欢迎页', th:'stop', r(){
+  /* 开机画面：自动轮播 4 帧（S.wIdx 0~3）后进入首页，点屏幕可跳过。画法见上面 WELCOME_FRAMES 的说明 */
+  const f = S.wIdx, down = f % 2 === 1;                        /* 针：第 1、3 帧在上，第 2、4 帧在下 */
+  const H = [[-40, -40], [40, -40], [-40, 40], [40, 40]];      /* 钮扣四个孔，Z 字顺序：左上、右上、左下、右下 */
+  const RED = '#e53935', BK = '#1a1a1a';
+  const holes = H.map(([x, y]) => `<circle cx="${x + 2}" cy="${y + 2}" r="20" fill="#fff7b0"/><circle cx="${x}" cy="${y}" r="20" fill="${BK}"/><circle cx="${x - 3}" cy="${y - 3}" r="13" fill="#3b3b3b"/>`).join('');
+  /* 第 f+1 帧缝了 f 段线（黑边 + 红线 + 高光），针停在第 f+1 个孔（红点） */
+  const seg = k => { const [x1, y1] = H[k], [x2, y2] = H[k + 1];
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${BK}" stroke-width="15"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${RED}" stroke-width="9"/><line x1="${x1}" y1="${y1 - 2}" x2="${x2}" y2="${y2 - 2}" stroke="#ff9a8f" stroke-width="3"/>`; };
+  const thread = [0, 1, 2].slice(0, f).map(seg).join('') + `<circle cx="${H[f][0]}" cy="${H[f][1]}" r="9" fill="${RED}" stroke="${BK}" stroke-width="3"/>`;
+  /* 针杆（黑）+ 针线（红）：上位停在压脚上方，下位穿过压脚扎到台面 */
+  const needle = down ? `<path d="M39 18v8" stroke-width="1.3"/><path d="M39 26v4.4" stroke="${RED}" stroke-width=".8"/>`
+                      : `<path d="M39 18v4" stroke-width="1.3"/><path d="M39 22v2.6" stroke="${RED}" stroke-width=".8"/>`;
+  return `<div class="wel tap" data-a="wskip" style="position:absolute;inset:0;width:480px;height:854px;overflow:hidden;background:#c6602f">
+  <svg width="480" height="854" viewBox="0 0 480 854" style="position:absolute;left:0;top:0">
+    <polygon points="0,470 480,380 480,854 0,854" fill="#3a8ed0"/>
+    <polygon points="0,470 480,380 480,392 0,482" fill="#8cc4ef"/>
+    <line x1="0" y1="454" x2="480" y2="364" stroke="#fff" stroke-width="3" stroke-dasharray="12 9" stroke-linecap="round" opacity=".85"/>
+    <line x1="0" y1="498" x2="480" y2="408" stroke="#fff" stroke-width="3" stroke-dasharray="12 9" stroke-linecap="round" opacity=".85"/>
+    <g transform="translate(240,640)">
+      <circle r="139" fill="${BK}"/><circle r="131" fill="none" stroke="url(#welRim)" stroke-width="10"/><circle r="126" fill="url(#welBtn)"/>
+      <circle r="96" fill="none" stroke="#c9a224" stroke-width="5"/><circle r="99" fill="none" stroke="#fff3b0" stroke-width="2" opacity=".9"/>
+      ${holes}<g fill="none" stroke-linecap="round">${thread}</g>
+    </g>
+    <defs>
+      <linearGradient id="welBtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7b0"/><stop offset="1" stop-color="#ffd84a"/></linearGradient>
+      <linearGradient id="welRim" x1="0.15" y1="0.15" x2="0.85" y2="0.85"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#fff2a8"/><stop offset=".6" stop-color="#d8a920"/><stop offset="1" stop-color="#2b2b2b"/></linearGradient>
+    </defs>
+  </svg>
+  <div style="position:absolute;left:50px;top:70px;width:380px;height:300px;box-sizing:border-box;background:rgba(255,255,255,.22);border:5px solid;border-color:#fff ${BK} ${BK} #fff;box-shadow:0 0 0 1px ${BK}">
+    <svg width="336" height="252" viewBox="0 0 48 36" style="position:absolute;left:20px;top:16px;fill:none;stroke:${BK};stroke-linecap:round;stroke-linejoin:round">
+      <path d="M2 32h44" stroke-width="1.6"/>
+      <path d="M9 32V11a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v7h-8v-4H17v18z" fill="#ffffff" stroke-width="1.3"/>
+      <path d="M12 29V12a3 3 0 0 1 3-3" stroke="#e7874b" stroke-width="1.2" opacity=".9"/>
+      <rect x="22" y="8.6" width="12" height="2.6" fill="#3a8ed0" stroke-width=".8"/>
+      <circle cx="7" cy="12" r="3.4" fill="#ffd84a" stroke-width="1.4"/><circle cx="7" cy="12" r="1" fill="${BK}" stroke="none"/>
+      <path d="M36 27h6" stroke-width="1.3"/>
+      ${needle}
+    </svg>
+  </div>
+</div>`;
+}},
+
+home: {n:'首页', th:'stop', r(th){
+  /* 风格版首页：布局照"长辈大字"，按键动作和 v2 首页一致 */
+  const O = window.STYLE_OPT, p = cur(), rd = S.ready;
+  if (rd) S.sel = null;
+  const sel = S.sel, selName = {xz:'X', yz:'Y', st:'针数'}[sel];
+  const adjV = sel === 'xz' ? fmt1(p.xz) : sel === 'yz' ? fmt1(p.yz) : sel === 'st' ? p.st : p.spd;
+  const tgs = isPK() ? [['tackF',S.tackF],['tackB',S.tackB],['jscz'],['yjq']] : [['tackF',S.tackF],['tackB',S.tackB],['led',S.led],['sx',S.sx]];
+  const card = (k, n, v) => '<div class="card tap' + (rd ? ' lk' : '') + (sel === k ? ' is-on' : '') + '" data-a="hsel" data-v="' + k + '"><div class="lab">' + (rd ? ic('lock',13) : '') + n + '</div><div class="val"><span class="num">' + v + '</span></div></div>';
+  return '<div class="scr ' + (rd ? 'run' : 'stop') + '">' + (O.deco || '') +
+  '<div class="top">' +
+    '<div class="key tap' + (rd ? ' pri' : ' dim') + '" data-a="hgo" data-v="dk"><span>对孔</span></div>' +
+    (O.twoTop ? '<div class="key tap' + (rd ? ' dim' : '') + '" data-a="hgo" data-v="choice"><span>花样设置</span></div>' :   /* 花样设置页还没做，先进花样选择 */
+    '<div class="key tap' + (rd ? ' dim' : '') + '" data-a="hgo" data-v="choice"><span>花样选择</span></div>' +
+    '<div class="key tap' + (rd ? ' dim' : '') + '" data-a="hgo" data-v="edit"><span>花样编辑</span></div>') + '</div>' +
+  '<div class="piece tap" data-a="go" data-v="piece" aria-label="计件设置"><div class="pl"><div class="lab"><span>计件</span><span class="sep"> · </span><span>' + ['关闭','循环加','循环减'][S.pieceMode] + '</span></div>' +
+    '<div><span class="num pc">' + String(S.piece).padStart(5,'0') + '</span><span class="num tgt"> / ' + PAR[27].v + '</span></div></div></div>' +
+  '<div class="hero"><div class="discwrap">' + (O.noDiscJump ? '<div class="disc">' : '<div class="disc tap" data-a="hgo" data-v="choice">') /* opt.noDiscJump：纽扣只显示、点了不跳花样选择 */ + discP(p.shape, O.discSize, O.pal) + '</div>' +
+    '<div class="cur"><span class="lab">当前花样</span><b class="num">' + label(S.slot) + '</b></div></div>' +
+    '<div class="cards">' + card('xz','X',fmt1(p.xz)) + card('yz','Y',fmt1(p.yz)) + card('st','针数',p.st) + '</div></div>' +
+  '<div class="tgs">' + tgs.map(([k, on]) => '<div class="tg tap' + (on ? ' is-on' : '') + '" data-a="tgo" data-v="' + k + '">' + tgIcon(k, O.tgSize) + (on !== undefined ? '<i></i>' : '') + '</div>').join('') + '</div>' +
+  '<div class="speed"><div class="rkey tap" data-a="hadj" data-v="-1">' + ic('minus',24) + '</div>' +
+    '<div class="mid"><div class="lab">' + (selName ? '调整 · ' + selName : '缝纫速度') + '</div><div class="big"><span class="num">' + adjV + '</span><small>' + (selName ? '' : 'rpm') + '</small></div></div>' +
+    '<div class="rkey pri tap" data-a="hadj" data-v="1">' + ic('plus',24) + '</div></div>' +
+  (O.noQs ? '' : '<div class="qs">' + [1,2,3,4,5].slice(0, O.qsCount || 5).map(i => '<div class="slot tap' + (S.slot === i ? ' is-on' : '') + '" data-a="slot" data-v="' + i + '">' + discP(pat(i).shape, O.slotSize, O.pal) + '<span class="num">' + label(i) + '</span></div>').join('') + '</div>') +
+  '<div class="foot"><div class="ready tap' + (rd ? ' is-on' : '') + '" data-a="ready" aria-label="准备">' + MACHINE_ICON(O.machineSize) + '</div>' +
+    '<div class="menu tap" data-a="go" data-v="menu">' + ic('menu',24) + '<span>菜单</span></div></div>' +
+  /* 磨合中（已准备且 P25=1）一直显示磨合提示，按主控有没有在运行分两句；没磨合、主控运行中显示运行提示（2026-10-07 用户定） */
+  /* 上电寻找初始位置期间一直显示，首页所有键不响应（2026-10-14 用户定） */
+  (S.homePos === 'seek' ? '<div class="lock"><div>机器寻找初始位置中</div></div>' :
+  S.ready && S.aging ? '<div class="lock"><div>磨合状态(' + (S.running ? '主控运行中' : '主控未运行') + ')，面板部分功能锁定；<br>按准备键取消准备(当前运行结束生效)</div></div>'
+    : S.running ? '<div class="lock"><div>主控运行中，面板部分功能锁定，<br>按准备键取消准备(当前运行结束生效)</div></div>' : '') +
+  '</div>';
+}},
+
+
+/* 对孔页：首页"对孔"键进入，发 D0=2；只能在准备后进入，属于可运行页面（蓝） */
+dk: {n:'对孔模式', th:'run', r(th){ S.tab = 'dk'; return PAGES.edit.r(th); }},
+
+choice: {n:'花样选择', th:'stop', r(th){
+  const per = 4, pages = Math.ceil(23 / per);
+  if (S.cpage == null) S.cpage = Math.floor((S.choose - 1) / per);
+  S.cpage = Math.min(Math.max(S.cpage, 0), pages - 1);
+  const ids = Array.from({length:23}, (_, k) => k + 1).slice(S.cpage * per, S.cpage * per + per);
+  return bar('花样选择', th) +
+  '<div style="flex:1;min-height:0;display:grid;grid-template-rows:repeat(' + per + ',1fr);gap:10px">' +
+    ids.map(i => '<div class="gl tap cprow ' + (S.choose === i ? 'on' : '') + '" data-a="choose" data-v="' + i + '">' +
+      disc(pat(i).shape, 118) + '<div><div class="num cpno">' + label(i) + '</div><div class="cpnm">' + SH[pat(i).shape].n + (i <= 0 ? '<span class="cpfix">' + ic('lock',20) + '固定花样 · 不可编辑</span>' : '') + '</div></div></div>').join('') +
+  '</div>' +
+  '<div class="foot" style="align-items:center;margin-top:0"><div class="btn tap" data-a="cpage" data-v="-1">' + ic('back',24) + '上一页</div>' +
+    '<div class="num" style="flex:0 0 84px;text-align:center;font-size:26px">' + (S.cpage + 1) + ' / ' + pages + '</div>' +
+    '<div class="btn tap" data-a="cpage" data-v="1">下一页' + ic('right',24) + '</div></div>' +
+  '<div class="foot" style="margin-top:0"><div class="btn tap' + (S.choose <= 0 ? ' lkd' : '') + '" data-a="useedit">' + ic('edit',24) + '编辑此花样</div><div class="btn pri tap" data-a="use">' + ic('check',24) + '使用</div></div>';
+
+}},
+
+edit: {n:'花样编辑', th:'stop', r(th){
+  const p = cur();
+  const tabs = '';   /* 对孔已独立成页（首页"对孔"键进入），花样编辑页不再提供对孔入口 */
+  if (S.tab === 'base') {
+    const maxShape = isPK() ? 9 : 13, per = 4, pages = Math.ceil(SH.length / per);
+    if (S.epage == null) S.epage = Math.floor(p.shape / per);
+    S.epage = Math.min(Math.max(S.epage, 0), pages - 1);
+    const ks = SH.map((s, k) => k).slice(S.epage * per, S.epage * per + per);
+    if (S.editBak == null) S.editBak = JSON.stringify(p);
+    return bar('花样编辑', th, {badge:label(S.slot)}) +
+    '<div class="gl" style="padding:6px 16px">' +
+      '<div class="li"><div class="t eptl">速度</div><div class="end">' + stepper('pspd', p.spd) + '</div></div>' +
+      '<div class="li"><div class="t eptl">针数</div><div class="end">' + stepper('pst', p.st) + '</div></div>' +
+    '</div>' +
+    '<div class="eplabrow"><div class="lab eplab">钉扣花型</div><div class="btn pri tap epsave" data-a="esave">' + ic('check',28) + '保存</div></div>' +
+    '<div style="flex:1;min-height:0;display:grid;grid-template-rows:repeat(' + per + ',1fr);gap:8px">' +
+      ks.map(k => { const off = k >= maxShape || (S.slot <= 0 && p.shape !== k);
+        return '<div class="gl tap eprow ' + (p.shape === k ? 'on' : '') + '" data-a="shape" data-v="' + k + '"' + (off ? ' style="opacity:.35;pointer-events:none"' : '') + '>' +
+          disc(k, 64) + '<div class="epnm">' + SH[k].n + '</div></div>'; }).join('') +
+    '</div>' +
+    '<div class="foot" style="align-items:center;margin-top:0"><div class="btn tap" data-a="epage" data-v="-1">' + ic('back',24) + '上一页</div>' +
+      '<div class="num">' + (S.epage + 1) + ' / ' + pages + '</div>' +
+      '<div class="btn tap" data-a="epage" data-v="1">下一页' + ic('right',24) + '</div></div>';
+  }
+  const items = [['xo','X 原点位置',p.xo],['yo','Y 原点位置',p.yo],['xz','X 尺寸缩放',fmt1(p.xz)],['yz','Y 尺寸缩放',fmt1(p.yz)],
+                 ['xc1','X 轴补偿 1',p.xc1],['yc1','Y 轴补偿 1',p.yc1],['xc2','X 轴补偿 2',p.xc2],['yc2','Y 轴补偿 2',p.yc2]].slice(0, isPK() ? 4 : 8);
+  if (S.dkSel >= items.length) S.dkSel = 0;
+  const it = items[S.dkSel];
+  const step = it[0] === 'xz' || it[0] === 'yz' ? '0.1' : (it[0] === 'xo' || it[0] === 'yo') ? {373:1,PK:2,NW:4}[S.m] : 1;
+  return bar('对孔模式', th, {badge:label(S.slot)}) + tabs +
+  `<div class="gl" style="display:flex;align-items:center;gap:14px;padding:10px 14px">
+     <div style="position:relative">${disc(p.shape,86)}<div style="position:absolute;inset:0;display:grid;place-items:center;opacity:.9">${ic('origin',40)}</div></div>
+     <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+       <div class="btn tap" style="height:44px;font-size:19px" data-a="d0dk">${ic('foot',20)}压脚 / 对孔</div>
+       <div class="btn tap" style="height:44px;font-size:19px" data-a="dkreset">${ic('reset',20)}复位并返回首页</div>
+     </div></div>
+  <div class="grid" style="grid-template-columns:repeat(2,1fr);gap:8px;flex:1;grid-auto-rows:1fr">
+    ${items.map(([k,n,v],i) => `<div class="gl tap ${S.dkSel === i ? 'on' : ''}" data-a="dksel" data-v="${i}" style="border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center">
+      <div class="lab">${n}</div><div class="num" style="font-size:38px;font-weight:600">${v}</div></div>`).join('')}
+  </div>
+  ${isPK() ? '<div class="lab" style="text-align:center">东昂机型只显示前 4 项</div>' : ''}
+  <div class="gl" style="display:flex;align-items:center;gap:12px;padding:10px 12px">
+    <div class="rnd tap" data-a="dkadj" data-v="-1">${ic('minus',24)}</div>
+    <div style="flex:1;text-align:center"><div class="lab">${it[1]} · 步距 ${step}</div><div class="num" style="font-size:43px;font-weight:700">${it[2]}</div></div>
+    <div class="rnd pri tap" data-a="dkadj" data-v="1">${ic('plus',24)}</div>
+  </div>`;
+}},
+
+menu: {n:'功能菜单', th:'run', r(th){
+  /* 功能菜单按机型配置（用户 2026-10-01 要求）：参数 / 快捷设置 / 维护三组各 6 格（3 列 × 2 行），
+   * 每格放哪个功能看 MENU_CFG[机型]，空格只显示底色（按了不响应），以后加新功能页往空格里填 */
+  const tile = (f, i) => f ? `<div class="gl tap" data-a="mslot" data-v="${i}" data-f="${f}" style="border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;justify-content:space-between">
+      ${ic(MENU_FN[f][1],26)}<div><div style="font-size:19px;font-weight:600">${MENU_FN[f][0]}</div><div style="font-size:13px;opacity:.6;margin-top:2px">${MENU_FN[f][2]}</div></div></div>`
+    : `<div class="mslot0" data-a="mslot" data-v="${i}"></div>`;
+  const cfg = MENU_CFG[S.m] || MENU_CFG[373];
+  const sec = (t, g) => `<div class="lab" style="margin-top:4px">${t}</div><div class="grid" style="grid-template-columns:repeat(3,1fr);gap:9px;grid-auto-rows:104px">${cfg[g].map((f, k) => tile(f, g * 6 + k)).join('')}</div>`;
+  return bar('功能菜单', th, {badge:label(S.slot)}) + sec('参数', 0) + sec('快捷设置', 1) + sec('维护', 2);
+}},
+
+plist: {n:'参数列表', th:'stop', r(th){
+  const L = S.list, arr = L.items;
+  const per = 7, pages = Math.max(1, Math.ceil(arr.length / per));
+  if (S.listPage >= pages) S.listPage = pages - 1;
+  const rows = arr.slice(S.listPage * per, S.listPage * per + per);
+  return bar(L.t, th, {sub: L.sub}) +
+  `
+  <div class="gl" style="flex:1;padding:2px 0;display:flex;flex-direction:column">
+    ${rows.length ? rows.map(n => { const p = PAR[n]; const mod = p.v !== p.df;
+      return `<div class="li tap" data-a="pedit" data-v="${n}" style="min-height:72px"><div class="code">K${String(n).padStart(3,'0')}</div>
+        <div style="min-width:0"><div class="t">${p.n}</div><div class="s">${p.mi} ~ ${p.ma}${p.u ? ' · ' + p.u : ''}</div></div>
+        <div class="end"><span class="num" style="font-size:31px;font-weight:600">${p.v}</span>${mod ? '<span style="width:7px;height:7px;border-radius:50%;background:var(--t-pri)"></span>' : ''}${ic('right',18)}</div></div>`; }).join('')
+      : '<div style="margin:auto;opacity:.6">没有修改过的参数</div>'}
+  </div>
+  <div class="foot" style="align-items:center"><div class="btn tap" data-a="lpage" data-v="-1">${ic('back',20)}上一页</div>
+    <div class="num" style="flex:0 0 70px;text-align:center;font-size:24px">${S.listPage + 1} / ${pages}</div>
+    <div class="btn tap" data-a="lpage" data-v="1">下一页${ic('right',20)}</div></div>`;
+}},
+
+pedit: {n:'参数修改', th:'stop', r(th){
+  const p = PAR[S.edit], v = S.buf === null ? p.v : S.buf, ro = S.edit === 72;
+  const pct = x => Math.max(0, Math.min(100, (x - p.mi) / (p.ma - p.mi || 1) * 100));
+  const bad = S.buf !== null && (+S.buf < p.mi || +S.buf > p.ma);
+  return bar('K' + String(p.no).padStart(3,'0'), th, {sub:p.n}) +
+  `<div class="gl" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between"><div class="lab">当前值 ${p.v} · 默认 ${p.df} · 步距 ${p.st}</div>${p.u ? `<div class="lab">${p.u}</div>` : ''}</div>
+    <div class="num" style="font-size:86px;font-weight:700;line-height:1;text-align:center;${bad ? 'color:#ffd2c2' : ''}">${v === '' ? '0' : v}</div>
+    <div style="position:relative;height:28px">
+      <div style="position:absolute;left:0;right:0;top:8px;height:6px;border-radius:3px;background:rgba(0,0,0,.22)"></div>
+      <div style="position:absolute;left:0;top:8px;height:6px;border-radius:3px;background:var(--t-pri);width:${pct(+v || 0)}%"></div>
+      <div style="position:absolute;left:${pct(p.df)}%;top:2px;width:2px;height:18px;background:rgba(var(--t-fg),.7)"></div>
+      <div class="num" style="position:absolute;left:0;top:18px;font-size:16px;opacity:.7">${p.mi}</div>
+      <div class="num" style="position:absolute;right:0;top:18px;font-size:16px;opacity:.7">${p.ma}</div>
+    </div>
+    ${bad ? '<div style="font-size:16px;text-align:center">超出范围，保存时按上下限处理</div>' : ''}
+  </div>
+  ${ro ? '<div class="gl" style="padding:16px;text-align:center;opacity:.85">系统密码只读，不可在此修改</div>' :
+  `<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+     <div class="btn tap" data-a="pstep" data-v="-1">减少</div><div class="btn tap" data-a="pstep" data-v="1">增加</div></div>
+   ${keypad()}`}
+  <div class="foot"><div class="btn tap" data-a="pdef">恢复默认</div><div class="btn pri tap ${ro ? 'dim' : ''}" data-a="psave">${ic('check',20)}保存</div></div>`;
+}},
+
+pwd: {n:'二级参数密码', th:'run', r(th){
+  return bar(S.pwdFor === 'p3' ? '三级参数' : '二级参数', th) +
+  `<div style="display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:14px">
+     <div style="width:72px;height:72px;border-radius:22px;background:rgba(var(--t-fg),.14);display:grid;place-items:center">${ic('lock',36)}</div>
+     <div style="font-size:24px;font-weight:600">请输入 4 位密码</div>
+     <div style="display:flex;gap:18px">${[0,1,2,3].map(i => `<div style="width:22px;height:22px;border-radius:50%;border:2px solid #fff;${i < S.pswBuf.length ? 'background:var(--t-pri)' : ''}"></div>`).join('')}</div>
+     <div style="height:20px;font-size:17px;color:#ffe3a3">${S.pswErr ? '密码错误，请重新输入' : ''}</div>
+  </div>
+  <div style="margin-top:auto">${keypad()}</div>
+  <div class="foot" style="margin-top:0"><div class="btn pri tap" data-a="pswok">${ic('check',20)}确认</div></div>`;
+}},
+
+tack: {n:'加固缝设置', th:'stop', r(th){
+  const blk = (k, t, on, nos, icn) => `<div class="gl" style="padding:6px 0">
+    <div class="li" style="min-height:64px"><div><div class="t" style="font-size:22px;font-weight:600">${t}</div></div>
+      <div class="end"><div class="sw tap ${on ? 'on' : ''}" data-a="tog" data-v="tack${k}"></div></div></div>
+    ${nos.map(n => `<div class="li${on ? '' : ' tap tkoff'}"${on ? '' : ' data-a="tackoff" data-v="' + k + '"'} style="${on ? '' : 'opacity:.45'}"><div><div class="t">${PAR[n].n.replace(/^[前后]加固缝 ?/,'')}</div><div class="s">P${n} · ${PAR[n].mi} ~ ${PAR[n].ma}</div></div>
+      <div class="end">${stepper('par:' + n, PAR[n].v)}</div></div>`).join('')}</div>`;
+  return bar('加固缝设置', th) + blk('F','前加固缝',S.tackF,[111,113,115],'tackF') + blk('B','后加固缝',S.tackB,[112,114,116],'tackB');
+}},
+
+piece: {n:'计件设置', th:'stop', r(th){
+  return bar('计件设置', th, {sub:'计件由主控计数，面板显示 C2 返回值'}) +
+  `<div class="gl" style="padding:16px;text-align:center">
+     <div class="lab">当前计件</div><div class="num" style="font-size:94px;font-weight:700;line-height:1">${String(S.piece).padStart(5,'0')}</div>
+     <div class="lab" style="margin-top:4px">目标 ${S.pieceMode === 2 ? 0 : PAR[27].v}</div></div>
+  <div class="lab">计件模式 P28</div>
+  <div class="seg">${['关闭','循环加','循环减'].map((t,i) => `<div class="tap ${S.pieceMode === i ? 'on' : ''}" data-a="pmode" data-v="${i}">${t}</div>`).join('')}</div>
+  <div class="gl" style="padding:4px 0">
+    <div class="li tap" data-a="pedit" data-v="27"><div><div class="t">计件设定值</div><div class="s">P27 · 0 ~ 60000</div></div><div class="end"><span class="num" style="font-size:31px;font-weight:600">${PAR[27].v}</span>${ic('right',18)}</div></div>
+    <div class="li"><div><div class="t">计件倍率</div><div class="s">P29 · 1 ~ 99</div></div><div class="end">${stepper('par:29', PAR[29].v)}</div></div>
+    <div class="li"><div><div class="t">计数加减方式</div><div class="s">P19 · 0 只减 / 1 可加减</div></div><div class="end">${stepper('par:19', PAR[19].v)}</div></div>
+  </div>
+  <div class="foot"><div class="btn tap" data-a="pc" data-v="-1">计件减</div><div class="btn pri tap" data-a="pc" data-v="0">清零</div><div class="btn tap${PAR[19].v ? '' : ' lkd'}" data-a="pc" data-v="1">计件加</div></div>`;
+}},
+
+sys: {n:'系统设置', th:'stop', r(th){
+  const row = (i, t, s, ctl) => `<div class="li" style="min-height:68px">${ic(i,24)}<div><div class="t">${t}</div><div class="s">${s}</div></div><div class="end">${ctl}</div></div>`;
+  return bar('系统设置', th) +
+  `<div class="gl" style="padding:4px 0">
+    ${row('globe','语言<span class="langv">' + (LANG_NAMES[S.lang] || '') + '</span>','P20', stepper('plang', S.lang))}
+    ${row('vol','语音音量','P21 · 0 ~ 30', stepper('par:21', PAR[21].v))}
+    ${row('sun','屏幕亮度','P24 · 1 ~ 10', stepper('par:24', PAR[24].v))}
+    ${row('lamp','LED 灯亮度','P23 · 0 ~ 5', stepper('par:23', PAR[23].v))}
+    ${row('sweep','扫线','P55', `<div class="sw tap ${S.sx ? 'on' : ''}" data-a="tog" data-v="sx"></div>`)}
+  </div>
+  <div class="lab">自动磨合（老化）</div>
+  <div class="gl" style="padding:4px 0">
+    ${row('cycle','磨合运行','P25', `<div class="sw tap ${S.aging ? 'on' : ''}" data-a="aging"></div>`)}
+    ${row('restore','运行间隔','P26 · ×0.1 秒', stepper('par:26', PAR[26].v))}
+  </div>`;
+}},
+
+mon: {n:'监控', th:'run', r(th){
+  const spd = S.running ? 1580 : 0, ang = 270 * spd / 2500;
+  const arc = (a) => { const r = 88, cx = 110, cy = 110, s = -225, e = s + a; const pt = d => [cx + r * Math.cos(d * Math.PI / 180), cy + r * Math.sin(d * Math.PI / 180)];
+    const [x1,y1] = pt(s), [x2,y2] = pt(e); return `M${x1} ${y1} A${r} ${r} 0 ${a > 180 ? 1 : 0} 1 ${x2} ${y2}`; };
+  return bar('监控', th, {sub:'C2 每 200 ms 刷新'}) +
+  `<div class="gl" style="flex:1;display:flex;align-items:center;justify-content:center;padding:10px;position:relative">
+     <svg width="220" height="200" viewBox="0 0 220 200"><path d="${arc(270)}" stroke="rgba(var(--t-fg),.18)" stroke-width="14" fill="none" stroke-linecap="round"/>
+       ${spd ? `<path d="${arc(Math.max(ang,1))}" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"/>` : ''}</svg>
+     <div style="position:absolute;text-align:center;top:50%;transform:translateY(-38%)"><div class="num" style="font-size:65px;font-weight:700;line-height:1">${spd}</div><div class="lab">主轴速度 rpm</div></div></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+    ${[['母线电压','311','V'],['踏板电压',String(S.pedalLive),''],['上停针角度','-5','°'],['主轴型号','0','']].map(([n,v,u]) =>
+      `<div class="gl" style="padding:12px 14px"><div class="lab">${n}</div><div><span class="num" style="font-size:41px;font-weight:600">${v}</span><span style="opacity:.7"> ${u}</span></div></div>`).join('')}
+  </div>
+  <div class="lab">主控状态字</div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px">
+    ${[['运行中',S.running],['初始位置',!S.running],['一次缝纫完成',false]].map(([n,on]) => `<div class="gl ${on ? 'on' : ''}" style="height:48px;border-radius:14px;display:grid;place-items:center;font-size:17px">${n}</div>`).join('')}
+  </div>`;
+}},
+
+ver: {n:'版本信息', th:'run', r(th){
+  const code = {373:'A565 - V316', PK:'A608 - V315', NW:'A622 - V303'}[S.m];
+  return bar('版本信息', th, {sub:'版本号由 C2 返回 · 面板为本机常量'}) + `<div class="gl" style="padding:4px 0;flex:1;display:flex;flex-direction:column">
+    ${[['chip','操作面板',code,'本机程序'],['power','主控程序','S399 - V100','主轴番号为 0 时显示 399'],['sliders','步进程序',isPK() ? 'S476 - V100' : 'S400 - V100','步进番号为 0 时显示默认值'],['grid','步进扩展板','S100 - V100','主控未上报时不显示']].map(([i,t,v,s]) =>
+      `<div class="li" style="flex:1">${ic(i,26)}<div><div class="t">${t}</div><div class="s">${s}</div></div><div class="end num" style="font-size:29px;font-weight:600">${v}</div></div>`).join('')}
+  </div>`;
+}},
+
+dbg: {n:'系统调试', th:'stop', r(th){
+  return bar('系统调试', th, {sub:'进入调试时禁止运行 · 退出发送 D0 = 0'}) + `<div class="gl" style="padding:4px 0">
+    ${[['pedal','pedal','踏板参数设定','采样 4 个踏板位置电压 · P123 ~ P126'],['angle','angle','电机角度测试','D0 = 4 · 结果写入 P33'],
+       ['act:bx','sweep','拨线动作测试','D0 = 6 · 每按一次触发一次'],['act:jd','scissors','剪刀动作测试','D0 = 5 · 每按一次触发一次'],
+       ['origin','origin','原点设置','D0 = 7 · P133 / P134 / P57 / P130']].map(([v,i,t,s]) =>
+      `<div class="li tap" data-a="go" data-v="${v}" style="min-height:92px"><div style="width:48px;height:48px;border-radius:14px;background:rgba(var(--t-fg),.14);display:grid;place-items:center">${ic(i,26)}</div>
+        <div><div class="t" style="font-size:22px;font-weight:600">${t}</div><div class="s">${s}</div></div><div class="end">${ic('right',20)}</div></div>`).join('')}
+  </div><div class="lab" style="text-align:center">停针参数调整（1-TZ）、装机调试（7-ZJ）原程序已隐藏</div>`;
+}},
+
+pedal: {n:'踏板标定', th:'stop', r(th){
+  const names = ['下踩最大','下踩一档','平衡位置','倒踩最大'], max = 3300;
+  const x = v => (v / max * 100).toFixed(1);
+  return bar('踏板参数设定', th, {sub:'踩到位后点"采样"，保存下发 B2'}) +
+  `<div class="gl" style="padding:14px 16px">
+     <div style="display:flex;justify-content:space-between"><div class="lab">实时踏板电压</div><div class="num" style="font-size:34px;font-weight:700">${S.pedalLive}</div></div>
+     <div style="position:relative;height:40px;margin-top:6px">
+       <div style="position:absolute;left:0;right:0;top:14px;height:10px;border-radius:5px;background:rgba(0,0,0,.25)"></div>
+       <div style="position:absolute;left:0;top:14px;height:10px;border-radius:5px;background:var(--t-pri);width:${x(S.pedalLive)}%"></div>
+       ${S.pedal.map((v,i) => `<div style="position:absolute;left:${x(v)}%;top:4px;width:2px;height:30px;background:rgba(var(--t-fg),.8)"></div><div class="num" style="position:absolute;left:calc(${x(v)}% - 6px);top:32px;font-size:13px;opacity:.8">${i + 1}</div>`).join('')}
+     </div>
+     <div style="display:flex;gap:8px;margin-top:10px">${[1850,2280,2480,2900].map(v => `<div class="btn tap" style="height:34px;flex:1;font-size:16px" data-a="plive" data-v="${v}">模拟 ${v}</div>`).join('')}</div>
+  </div>
+  <div class="gl" style="padding:4px 0">
+    ${names.map((n,i) => `<div class="li tap ${S.pedalSel === i ? 'on' : ''}" data-a="psel" data-v="${i}" style="min-height:70px;border-radius:14px">
+      <div class="code num">${i + 1}</div><div><div class="t">${n}</div><div class="s" style="${S.pedalSel === i ? 'color:inherit;opacity:.7' : ''}">P${123 + i}</div></div>
+      <div class="end"><span class="num" style="font-size:31px;font-weight:600">${S.pedal[i]}</span>
+      <div class="btn tap" style="height:40px;padding:0 14px;font-size:17px" data-a="psample" data-v="${i}">采样</div></div></div>`).join('')}
+  </div>
+  <div class="foot"><div class="btn pri tap" data-a="psave2">${ic('check',20)}保存并返回</div></div>`;
+}},
+
+angle: {n:'电机角度测试', th:'run', r(th){
+  /* 2026-10-01 用户要求：去掉表盘，只在中间显示角度数值 */
+  const a = S.angle;
+  return bar('电机角度测试', th, {sub:'D0 = 4 · 轮询 C4'}) +
+  `<div class="gl" style="flex:1;display:grid;place-items:center;padding:16px">
+    <div style="text-align:center"><div class="num" style="font-size:100px;font-weight:700;line-height:1">${a}°</div><div class="lab" style="margin-top:10px">电机初始角度（结果写入 P33）</div></div>
+  </div>
+  <div class="gl" style="padding:14px 16px;display:flex;align-items:center;gap:10px">${ic(S.angleRun ? 'cycle' : 'info',24)}<div style="font-size:19px">${S.angleRun ? '正在测试电机角度…' : '按"启动"开始角度测试'}</div></div>
+  <div class="foot"><div class="btn pri tap" data-a="astart">${ic('play',20)}启动</div></div>`;
+}},
+
+act: {n:'动作测试', th:'run', r(th){
+  const card = (k, i, t, s, cmd) => `<div class="gl" style="flex:1;padding:22px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;${S.act === k ? 'outline:2px solid #fff' : ''}">
+     <div style="display:flex;gap:14px;align-items:center"><div style="width:60px;height:60px;border-radius:18px;background:rgba(var(--t-fg),.14);display:grid;place-items:center">${ic(i,32)}</div>
+     <div><div style="font-size:24px;font-weight:600">${t}</div><div class="s" style="font-size:16px;opacity:.7">${s}</div></div></div>
+     <div class="btn pri tap" data-a="trig" data-v="${k}" style="height:60px">${ic('play',20)}触发一次（${cmd}）</div></div>`;
+  return bar('动作测试', th, {sub:'允许运行 · 每次触发重发 D0'}) + card('bx','sweep','拨线动作测试','检查拨线电磁铁动作','D0 = 6') + card('jd','scissors','剪刀动作测试','检查剪线电磁铁动作','D0 = 5');
+}},
+
+origin: {n:'原点设置', th:'stop', r(th){
+  return bar('原点设置', th, {sub:'D0 = 7 · 修改即时下发 B2 + B4 + A1'}) + `<div class="gl" style="padding:4px 0;flex:1;display:flex;flex-direction:column">
+    ${[[133,'全局 X 原点偏移','origin'],[134,'全局 Y 原点偏移','origin'],[57,'压脚动作行程','foot'],[130,'放压脚落点','foot']].map(([n,t,i]) =>
+      `<div class="li" style="flex:1">${ic(i,24)}<div><div class="t">${t}</div><div class="s">P${n} · ${PAR[n].mi} ~ ${PAR[n].ma}</div></div><div class="end">${stepper('par:' + n, PAR[n].v)}</div></div>`).join('')}
+  </div>`;
+}},
+
+reset: {n:'恢复出厂', th:'stop', r(th){
+  return bar('恢复出厂设置', th) +
+  `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:20px;text-align:center">
+     <div style="width:96px;height:96px;border-radius:30px;background:rgba(var(--t-fg),.16);display:grid;place-items:center">${ic('alert',52)}</div>
+     <div style="font-size:29px;font-weight:700">恢复全部参数为出厂值</div></div>
+  <!-- 2026-10-01 测试反馈：标题不要问号、不要下面两行说明（客户看不懂），清单只留"花样数据不恢复" -->
+  <div class="gl" style="padding:4px 0;margin-top:10px">
+     <div class="li" style="opacity:.6">${ic('minus',22)}<div class="t">花样数据不恢复</div></div></div>
+  <div class="foot"><div class="btn tap" data-a="back">取消</div><div class="btn pri tap" data-a="doreset">${ic('restore',20)}恢复出厂</div></div>`;
+}},
+
+err: {n:'故障', th:'stop', r(th){
+  const c = S.err, off = c === 27;
+  return bar('系统故障', th, {noBack:true, sub:'故障解除后自动返回首页'}) +
+  `<div class="gl" style="padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+     <div style="width:84px;height:84px;border-radius:26px;background:var(--t-pri);color:var(--t-pri-ink);display:grid;place-items:center">${ic(off ? 'power' : 'alert',46)}</div>
+     ${off ? '' : `<div class="num" style="font-size:115px;font-weight:700;line-height:.9;letter-spacing:.02em">E-${String(c).padStart(2,'0')}</div>`}
+     <div style="font-size:31px;font-weight:700">${ERR[c] || '未定义故障'}</div>
+     <div style="font-size:17px;opacity:.75">${c === 7 ? '面板重发 10 次无应答，需重新上电' : off ? '主控检测到电源关闭' : '由主控上报（C2 故障码）'}</div></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:auto">
+     <div class="btn pri tap" data-a="errclr" style="grid-column:1/3;height:62px">${ic('reset',22)}清除故障（D1 = 0）</div>
+     <div class="btn tap ${off ? 'dim' : ''}" data-a="go" data-v="mon">${ic('gauge',20)}监控</div>
+     <div class="btn tap" data-a="go" data-v="p1">${ic('sliders',20)}一级参数</div>
+     <div class="btn tap" data-a="go" data-v="@p2" style="grid-column:1/3">${ic('lock',20)}二级参数</div></div>`;
+}},
+
+alarm: {n:'计件报警', th:'run', r(th){
+  return bar('计件报警', th, {noBack:true}) +
+  `<div class="gl" style="padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;margin-top:10px">
+     <div style="width:84px;height:84px;border-radius:26px;background:var(--t-pri);color:var(--t-pri-ink);display:grid;place-items:center">${ic('counter',46)}</div>
+     <div class="lab">计件值</div><div class="num" style="font-size:106px;font-weight:700;line-height:.9">00000</div>
+     <div style="font-size:24px;font-weight:600">减计件到零，请重置计件数</div></div>
+  <div class="foot"><div class="btn pri tap" data-a="alarmok" style="height:64px">${ic('check',22)}确认重置</div></div>`;
+}}
+};
+
+/* ================= 路由与状态 ================= */
+const $ = s => document.querySelector(s), scr = $('#screen');
+let stack = ['home'], curId = null, curTh = null, logN = 0;
+const pname = id => id === 'plist' ? S.list.t : id === 'pedit' ? '参数修改 P' + S.edit : PAGES[id].n;
+/* 首页：准备前橘（D1=1），准备后蓝（D1=0），由首页左下角"准备"键切换。其他页面下一轮再按同一规则调整 */
+function theme(id){ if (id === 'pedit' && stack.length > 1) return theme(stack[stack.length - 2]); return (id === 'home' || ["menu","tack","sys","piece","mon","ver","pwd"].includes(id)) ? (S.ready ? 'run' : 'stop') : PAGES[id].th; }
+/* 已准备、没开磨合时被限制的键的提示（2026-10-06 用户改，原来是"已准备：只能调速度……请先取消准备"） */
+const lockTip = () => tr('已准备：当前状态此按键无效', 'Ready: key not available now');
+/* 取消准备：D1 禁止运行（render 里记日志），磨合（P25）开着一起关：B2 P25=0、D0=0。
+ * 准备键、运行中按过准备键等运行结束、出故障都走这里（2026-10-06 用户定，原程序准备键不动 P25） */
+function cancelReady(){ S.unreadyPend = false; S.sel = null; S.ready = false;
+  if (S.aging) { S.aging = false; setPar(25, 0); log('D0=0 正常缝纫（关闭磨合）'); } }
+function log(c){ const li = document.createElement('li'); li.innerHTML = '<span class="n"></span><span class="c"></span><span class="p"></span>';
+  li.children[0].textContent = ++logN; li.children[1].textContent = c; li.children[2].textContent = curId ? pname(curId) : ''; $('#log').prepend(li); }
+/* 提示条：默认显示 1.3 秒，ms 可指定别的时长（"机器未在初始位置"显示 3 秒） */
+let tt; function toast(t, ms){ let el = scr.querySelector('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; scr.append(el); } el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, ms || 1300); }
+const HOME_FAIL_TIP = '机器未在初始位置，请重新上电';
+function render(){
+  const th = theme(curId);
+  if (curTh && curTh !== th) log(th === 'stop' ? 'D1=1 禁止运行' : 'D1=0 允许运行');
+  curTh = th;
+  scr.className = th;
+  scr.innerHTML = curId === 'home' ? PAGES.home.r(th) : `<div class="pg">${PAGES[curId].r(th)}</div>`;
+  scr.querySelectorAll('.tap').forEach(e => { e.tabIndex = 0; e.setAttribute('role','button'); });
+  $('#cName').textContent = pname(curId);
+  const c = $('#cD1'); c.className = 'chip ' + th; c.textContent = th === 'stop' ? 'D1 = 1 禁止运行' : 'D1 = 0 允许运行';
+  $('#crumb').textContent = stack.map(pname).join('  →  ');
+  document.querySelectorAll('#jump button').forEach(b => b.classList.toggle('cur', b.dataset.v === curId || (curId === 'plist' && b.dataset.v === S.list.key)));
+}
+function open(v, opt = {}){
+  if (PAR[1]) { PAR[1].v = cur().spd; PAR[1].ma = PAR[71].v; }   /* P01 = 当前花样速度 */
+  // v: 页面 id / '@p2' / 'g:yj' / 'e:112' / 'act:bx' / 'p1'
+  if (v === '@p2') { S.pwdFor = 'p2'; S.pswBuf = ''; S.pswErr = false; v = (S.pswOk || $('#simPsw').checked) ? 'p2' : 'pwd'; }
+  if (v === '@p3') { S.pwdFor = 'p3'; S.pswBuf = ''; S.pswErr = false; v = S.psw3Ok ? 'p3' : 'pwd'; }
+  if (v === 'p1' || v === 'p2' || v === 'p3' || v.startsWith('g:')) {
+    const g = v === 'p3' ? {key:'p3', t:'三级参数', sub:'', items:L3} : v === 'p1' ? {key:'p1', t:'一级参数', sub:'操作员参数 · 示例数据', items:L1} : v === 'p2' ? {key:'p2', t:'二级参数', sub:'技术员参数 · 示例数据', items:L2}
+            : {key:v, t:GROUPS[v.slice(2)].t, sub:'快捷参数组', items:GROUPS[v.slice(2)].list};
+    S.list = g; S.listPage = 0; S.listOnly = false; v = 'plist';
+  }
+  if (v.startsWith('e:')) { S.edit = +v.slice(2); S.buf = null; v = 'pedit'; }
+  if (v.startsWith('act:')) { S.act = v.slice(4); log(S.act === 'bx' ? 'D0=6 拨线测试' : 'D0=5 剪刀测试'); v = 'act'; }
+  if (v === 'angle') log('D0=4 电机角度初始化');
+  if (v === 'origin') log('D0=7 原点设置');
+  if (v === 'pwd') { S.pswBuf = ''; S.pswErr = false; }
+  if (v === 'choice') { S.choose = S.slot; S.cpage = null; log('D0=2 对孔模式'); }
+  if (v === 'edit') { S.tab = 'base'; S.epage = null; S.editBak = null; }
+  if (v === 'dk') { S.tab = 'dk'; log('D0=2 对孔模式'); }
+  if (opt.reset) stack = ['home'];
+  /* 每次进首页发 A1（原程序 vFreeSewEnter → vEnterSewModeInit）。主控回初始位置和这条 A1 无关，是不能过早发 D1（2026-10-14 用户确认，见 boot） */
+  if (v === 'home') log('A1 进首页（照原程序进主界面发 A1）');
+  if (v === 'home') stack = ['home']; else if (opt.replace) stack[stack.length - 1] = v; else stack.push(v);
+  curId = v; render();
+}
+let selT; function selTimer(){ clearTimeout(selT); if (S.sel) selT = setTimeout(() => { if (S.sel) { S.sel = null; if (curId === 'home') render(); } }, 3000); }
+function back(){
+  const leaving = curId;
+  if (['dbg'].includes(leaving)) log('D0=0 正常缝纫');
+  if (['angle','act'].includes(leaving)) log('D0=0 返回调试列表');
+  /* 踏板、原点设置返回调试列表发 D0=3 复位（原程序 Hmi.c：PAR_ENTER_FLAG_TB / YD 时按 P 发 D0cmd_Reset，2026-10-06 测试记录核对） */
+  if (['pedal','origin'].includes(leaving)) log('D0=3 复位');
+  if (leaving === 'edit' || leaving === 'choice' || leaving === 'dk') log('D0=3 复位');
+  if (leaving === 'edit') { S.epage = null; if (S.editBak) { Object.assign(cur(), JSON.parse(S.editBak)); log('未保存，花样 ' + label(S.slot) + ' 恢复原值'); } S.editBak = null;
+    if (S.editFrom != null) { S.slot = S.editFrom; S.editFrom = null; } }
+  if (leaving === 'choice') S.cpage = null;
+  if (stack.length > 1) stack.pop();
+  curId = stack[stack.length - 1];
+  if (curId === 'home') log('A1 进首页（照原程序进主界面发 A1）');   /* 同 open('home') */
+  render();
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function setPar(n, v, silent){ const p = PAR[n]; p.v = clamp(v, p.mi, p.ma);
+  if (n === 23) S.led = p.v > 0;   /* 首页机头灯开关跟 P23（LED 亮度）走：0 = 关（2026-10-01 测试反馈"值为 0 还显示开启"） */
+  if (!silent) log('B2 P' + n + '=' + p.v + (n === 133 || n === 134 || n === 57 || n === 130 ? ' + B4' : '')); }
+
+const A = {
+  /* 功能菜单的格子：按本机型配置找功能，空格不响应 */
+  mslot: v => { const f = (MENU_CFG[S.m] || MENU_CFG[373]).flat()[+v]; if (f) A.go(f); },
+  back, go: v => { if (v === 'piece' && !S.ready) return toast('请先准备再进入计件设置'); if ((v === 'p1' || v === '@p2' || v === '@p3') && S.ready) return toast('请先取消准备再进入参数设置');
+    /* 系统调试、恢复出厂准备后不能进（2026-10-01 用户定：原程序进这两页都禁止运行，页面一直是橙色） */
+    if (v === 'dbg' && S.homePos === 'fail') return toast(HOME_FAIL_TIP);   /* 上电没找到初始位置不让进系统调试（2026-10-14） */
+    if (v === 'dbg' && S.ready) return toast('请先取消准备再进入系统调试'); if (v === 'reset' && S.ready) return toast('请先取消准备再恢复出厂');
+    open(v); },
+  dock(v){ if (v === 'reset!') { log('D0=3 复位'); toast('复位'); } else open(v); },
+  hsel(v){ if (S.ready) return toast(lockTip()); S.sel = S.sel === v ? null : v; selTimer(); render(); },
+  /* 对孔只能在准备后进入；花样选择、花样编辑只能在准备前进入 */
+  hgo(v){
+    if (v === 'dk') return S.ready ? open(v) : toast(tr('对孔需要先准备','Press Ready before hole alignment'));
+    if (S.ready) return toast(lockTip());
+    open(v);
+  },
+  wskip(){ bootDone(); },
+  /* 准备键：切换准备状态并下发 D1（准备后允许运行 D1=0，准备前禁止运行 D1=1）。
+   * render() 里颜色变化时会自动记一条 D1 日志 */
+  ready(){ if (S.ready) { cancelReady(); S.readyGuard = Date.now() + 1000; } else { S.ready = true; S.sel = null; } render(); toast(S.ready ? tr('已准备，允许运行','Ready, machine can run') : tr('已取消准备','Ready cancelled')); },
+  /* 首页四个开关只作指示，点击进入专门页面修改，保存后才生效。
+   * 东昂"结束重针"点一下不响应，按住 3 秒才进 K112（下面的 jsczHold；原程序 2026-09-23 改成 KEY_JSCZ_3S，用户 2026-10-04 定） */
+  tgo(k){
+    if (k === 'jscz') return;      /* 点一下不响应（原程序 KEY_JSCZ 短按空操作），按住 3 秒见 jsczHold */
+    if (k === 'yjq') return open('g:yj');
+    if (k === 'tackF' || k === 'tackB') return open('tack');
+    open('sys');
+  },
+  hadj(d){ selTimer(); const p = cur(); d = +d;
+    if (S.sel === 'xz') p.xz = clamp(p.xz + 10 * d, 10, 800); else if (S.sel === 'yz') p.yz = clamp(p.yz + 10 * d, 10, 800);
+    else if (S.sel === 'st') p.st = clamp(p.st + d, 1, 99); else p.spd = clamp(p.spd + 20 * d, 160, PAR[71].v);
+    log('A1 ' + ({xz:'X 缩放', yz:'Y 缩放', st:'针数'}[S.sel] || '速度') + (d > 0 ? ' +' : ' −')); render(); },
+  /* 首页计件：准备前只能清零，准备后加减和清零都可以（计件设置页不受限制）。
+   * 加键还受 P19 控制（0 只能减 / 1 可加减）：P19=0 时加键变淡、按了只提示 */
+  pc(d){
+    d = +d;
+    if (curId === 'home' && d !== 0 && !S.ready) return toast(tr('计件加减需要先准备','Press Ready before changing the count'));
+    if (d > 0 && !PAR[19].v) return toast(tr('当前设置只能减计件','Count can only be decreased'));
+    if (d === 0) { S.piece = 0; log('B2 P27=' + PAR[27].v + '（清零）'); } else { S.piece = clamp(S.piece + d, 0, 60000); log('B2 P27=' + (d > 0 ? '0xFFFE（+1）' : '0xFFFF（−1）')); } render(); },
+  tog(k){
+    if (k === 'jscz') return open('e:112'); if (k === 'yjq') return open('g:yj');
+    /* 机头灯：关 = P23 写 0，开 = 恢复关之前的亮度（没有就用默认值）；开关显示由 setPar 跟着 P23 更新 */
+    if (k === 'led') { if (PAR[23].v) { S.ledV = PAR[23].v; setPar(23, 0); } else setPar(23, S.ledV || PAR[23].df); return render(); }
+    const m = {tackF:'前加固缝 P244 → B2 P111', tackB:'后加固缝 P245 → B2 P112', led:'B2 P23 LED', sx:'B2 P55 扫线'};
+    S[k] = !S[k]; log(m[k] + (S[k] ? ' 开' : ' 关')); render(); },
+  slot(i){ S.slot = +i;   /* 快捷花样准备前后都可切换 */ S.sel = null; log('A1 切换花样 ' + label(S.slot)); render(); },
+  choose(i){ S.choose = +i; render(); },
+  use(){ S.slot = S.choose; S.sel = null; log('A1 使用花样 ' + label(S.slot)); log('D0=0 正常缝纫（退出对孔模式，用户 2026-10-01 定）'); open('home'); },
+  useedit(){ if (S.choose <= 0) { toast('P1~P3 为固定花样，不可编辑'); return; } S.editFrom = S.slot; S.slot = S.choose; open('edit'); },
+  pspd(d){ const p = cur(); p.spd = clamp(p.spd + 20 * d, 160, PAR[71].v); log('A1 速度 ' + p.spd); render(); },
+  pst(d){ const p = cur(); const two = p.shape === 0 || p.shape === 4; p.st = clamp(p.st + +d, 1, 99); log('A1 针数 ' + p.st); render(); },
+  shape(k){ cur().shape = +k; log('A1 钉扣花型 ' + SH[k].n); render(); },
+  d0dk(){ log('D0=2 对孔'); toast('压脚 / 对孔'); },
+  dkreset(){ log('D0=3 复位'); open('home'); },
+  dksel(i){ S.dkSel = +i; render(); },
+  dkadj(d){ const p = cur(), k = ['xo','yo','xz','yz','xc1','yc1','xc2','yc2'][S.dkSel]; d = +d;
+    const st = k === 'xz' || k === 'yz' ? 10 : (k === 'xo' || k === 'yo') ? {373:1,PK:2,NW:4}[S.m] : 1;
+    const lim = k === 'xz' || k === 'yz' ? [10,800] : (k === 'xo' || k === 'yo') ? [-600,600] : [-150,150];
+    p[k] = clamp(p[k] + st * d, lim[0], lim[1]); log('A1 ' + k + '=' + p[k]); render(); },
+  cpage(d){ S.cpage = (S.cpage || 0) + +d; render(); },
+  esave(){ S.editBak = null; log('A1 保存花样 ' + label(S.slot)); const ed = S.slot; back(); S.choose = ed; S.cpage = null; render(); toast('花样已保存'); },
+  epage(d){ S.epage = (S.epage || 0) + +d; render(); },
+  plang(d){ S.lang = clamp(S.lang + +d, 1, LANG_NAMES.length - 1); setPar(20, S.lang, true); log('B2 P20=' + S.lang); render(); },
+  tackoff(k){ toast('请先开启' + (k === 'F' ? '前' : '后') + '加固缝'); },
+  lpage(d){ S.listPage = Math.max(0, S.listPage + +d); render(); },
+  pedit(n){ open('e:' + n); },
+  key(k){
+    if (curId === 'pwd') { if (k === '⌫') S.pswBuf = S.pswBuf.slice(0, -1); else if (/\d/.test(k) && S.pswBuf.length < 4) S.pswBuf += k; S.pswErr = false; return render(); }
+    let b = S.buf === null ? '' : String(S.buf);
+    if (k === '⌫') b = b.slice(0, -1); else if (k === '±') b = b.startsWith('-') ? b.slice(1) : '-' + b; else b = (b.replace('-','').length >= 5 || b === '0' ? '' : b) + k;
+    S.buf = b; render(); },
+  pstep(d){ const p = PAR[S.edit]; const base = S.buf === null || S.buf === '' || S.buf === '-' ? p.v : +S.buf; S.buf = String(clamp(base + p.st * d, p.mi, p.ma)); render(); },
+  pdef(){ S.buf = String(PAR[S.edit].df); render(); },
+  psave(){ const p = PAR[S.edit];
+    /* 磨合 P25 只能在准备后打开，参数页只能在准备前进，所以改成 1 总是提示（2026-10-06 用户定） */
+    if (p.no === 25 && S.buf && +S.buf && !S.ready) return toast('请准备后再进行磨合');
+    if (S.buf !== null && S.buf !== '' && S.buf !== '-') {
+      setPar(p.no, +S.buf, true);
+      if (p.no > 250) { log('P' + p.no + '=' + p.v + ' 只存面板（主控只收 P1~P250，不发）'); if (p.no === 255) { S.slot = p.v; S.sel = null; log('A1 切换花样 ' + label(S.slot)); } }
+      else if (p.no === 27) log('B1 全部参数 + B2 P111/P112（P27 修改）'); else if (p.no === 111 || p.no === 112) log('B2 P' + p.no + '（按开关状态）'); else log('B2 P' + p.no + '=' + p.v);
+      if (p.no === 25) { S.aging = !!p.v; log(p.v ? 'D0=1 老化模式' : 'D0=0 正常缝纫'); } if (p.no === 21) log('语音 AE 音量=' + p.v); if (p.no === 20) S.lang = p.v; if (p.no === 1) { cur().spd = p.v; log('A1 当前花样速度 ' + p.v); } }
+    back(); toast('已保存'); },
+  pswok(){ const three = S.pwdFor === 'p3', psw = three ? '2026' : isPK() ? '1238' : '2014'; if (S.pswBuf === psw) { if (three) S.psw3Ok = true; else { S.pswOk = true; $('#simPsw').checked = true; } log('密码正确'); open(three ? 'p3' : 'p2', {replace:true}); } else { S.pswBuf = ''; S.pswErr = true; render(); } },
+  pmode(i){ S.pieceMode = +i; setPar(28, +i); render(); },
+  p19(){ setPar(19, PAR[19].v ? 0 : 1); render(); },
+  lang(v){ S.lang = +v; setPar(20, +v); $('#lang').value = S.lang; render(); },
+  /* 没准备时不能开磨合（2026-10-06 用户要求，原程序没有这个限制）；关闭不限制 */
+  aging(){ if (!S.aging && !S.ready) return toast('请准备后再进行磨合'); S.aging = !S.aging; setPar(25, S.aging ? 1 : 0); log(S.aging ? 'D0=1 老化模式' : 'D0=0 正常缝纫'); render(); },
+  plive(v){ S.pedalLive = +v; render(); },
+  psel(i){ S.pedalSel = +i; render(); },
+  psample(i){ S.pedalSel = +i; S.pedal[+i] = S.pedalLive; log('采样 P' + (123 + +i) + '=' + S.pedalLive); render(); },
+  psave2(){ log('B2 P123~P126 + A1'); back(); toast('已保存'); },
+  /* 原程序只有一个"测试"键：按一下先发 D2=1，紧接着再发 D2=0（SysTest.c vAngelTestDisp），没有"停止"键（2026-10-06 用户定去掉停止键） */
+  /* 测试中再按启动不响应，测完返回角度后才能再按（用户 2026-10-14 定） */
+  astart(){ if (S.angleRun) return; S.angleRun = true; log('D2=1 启动角度测试'); log('D2=0'); render(); setTimeout(() => { if (curId === 'angle' && S.angleRun) { S.angleRun = false; S.angle = 262 + Math.round(Math.random() * 12); log('C4 完成：角度 ' + S.angle + ' → P33'); render(); } }, 1600); },
+  trig(k){ S.act = k; log(k === 'bx' ? 'D0=6 触发拨线' : 'D0=5 触发剪刀'); toast('已触发'); render(); },
+  doreset(){ Object.values(PAR).forEach(p => p.v = p.df); S.piece = 0; S.led = PAR[23].v > 0; log('参数恢复默认 → A1 + B1 + B2 P111/P112'); open('home'); toast('已恢复出厂'); },
+  errclr(){ log('D1=0 请求清除（由主控判断）'); if (S.err !== 7) { open('home'); toast('主控故障码已归零'); } else toast('通讯故障需重新上电'); },
+  alarmok(){ S.piece = PAR[27].v; log('B2 P27=' + PAR[27].v + '（重置计件）'); open('home'); }
+};
+// par:n 形式的步进器
+function onAct(a, v){
+  /* 首页（用户 2026-10-06 定）：主控运行中只有准备键有效，按了等这次运行结束再取消准备；
+   * 已准备且磨合（P25=1）时只有准备键和速度加减有效，其他键提示"磨合运行中，无效按键" */
+  /* 首页（用户 2026-10-06 / 10-07 定）：
+   *   准备键取消准备后 1 秒内不再接受（只接受一次）；
+   *   主控运行中：准备键——不管磨合不磨合都先记下，这次运行结束再取消准备（磨合开着一起关），多次按只算一次；没准备时不响应；菜单键能进；其他键不响应
+   *   磨合中（已准备且 P25=1）没在运行：准备键、速度加减、菜单键有效，其他键提示"磨合运行中，无效动作" */
+  if (curId === 'home') {
+    const ag = S.ready && S.aging;
+    if (S.homePos === 'seek') return;                                      /* 寻找初始位置期间首页锁定 */
+    if (a === 'ready' && S.homePos === 'fail') return toast(HOME_FAIL_TIP, 3000);   /* 没找到初始位置：准备键只提示（和上电那次一样 3 秒） */
+    if (a === 'ready' && Date.now() < (S.readyGuard || 0)) return;
+    if (S.running) {
+      if (a === 'ready' && S.ready) { if (!S.unreadyPend) { S.unreadyPend = true; log('运行中按准备键：本次运行结束后取消准备' + (ag ? '（并关闭磨合）' : '')); } return render(); }
+      if (a === 'go' && v === 'menu') return A.go('menu');
+      return;
+    }
+    if (ag && a !== 'ready' && a !== 'hadj' && !(a === 'go' && v === 'menu')) return toast(tr('磨合运行中，无效动作', 'Run-in active, action disabled'));
+  }
+  /* 功能菜单：磨合中只有版本信息、监控、系统设置能进；主控运行中（没磨合）只有版本信息、监控能进 */
+  if (curId === 'menu' && a === 'mslot') { const f = MENU_CFG.flat()[+v];
+    if (f && S.ready && S.aging && !['ver','mon','sys'].includes(f)) return toast('磨合运行中，无效动作');
+    if (f && !(S.ready && S.aging) && S.running && !['ver','mon'].includes(f)) return toast('主控运行中，面板部分功能锁定'); }
+  /* 系统设置：磨合中、主控运行中只能改磨合开关 P25 和间隔 P26 */
+  if (curId === 'sys' && ((S.ready && S.aging) || S.running) && a !== 'back' && a !== 'aging' && a !== 'par:26')
+    return toast(S.ready && S.aging ? '磨合运行中，无效动作' : '主控运行中，面板部分功能锁定');
+  if (a.startsWith('par:')) { const n = +a.slice(4), p = PAR[n]; setPar(n, p.v + p.st * +v); if (n === 24) toast('背光 ' + p.v);
+    /* 原点设置页每次改完再发 A1（原程序原点页借用花样编辑页，改任何值都发 A1，2026-10-06 用户定照原程序） */
+    if (curId === 'origin') log('A1 当前花样'); return render(); }
+  if (A[a]) A[a](v);
+}
+scr.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t || !scr.contains(t)) return; e.stopPropagation(); onAct(t.dataset.a, t.dataset.v); });
+scr.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-a]')) { e.preventDefault(); e.target.click(); } });
+/* 东昂首页"结束重针"按住 3 秒才进 K112（原程序 2026-09-23：KEY_JSCZ 短按不响应、KEY_JSCZ_3S 长按 3 秒进参数页，防止误碰；
+ * 用户 2026-10-04 定触摸屏照做，OS 见 home.c on_key / ui.c ui_hold）。按下开始计时，提前松手或移出按键就取消 */
+const jsczHold = { t: null, el: null,
+  stop(){ clearTimeout(this.t); this.t = null; this.el = null; } };
+scr.addEventListener('pointerdown', e => { const el = e.target.closest('[data-a="tgo"][data-v="jscz"]'); if (!el || !scr.contains(el)) return;
+  /* 磨合中、主控运行中首页只有准备 / 菜单（磨合中还有速度加减）有效，结束重针也不响应（和 OS on_key 一致，2026-10-07） */
+  if (S.running || (S.ready && S.aging)) return;
+  jsczHold.stop(); jsczHold.el = el;
+  jsczHold.t = setTimeout(() => { jsczHold.stop(); log('结束重针按住 3 秒'); open('e:112'); }, 3000); });
+document.addEventListener('pointerup', () => jsczHold.stop());
+document.addEventListener('pointercancel', () => jsczHold.stop());
+scr.addEventListener('pointerout', e => { if (jsczHold.el && e.target.closest('[data-a="tgo"][data-v="jscz"]') === jsczHold.el && !jsczHold.el.contains(e.relatedTarget)) jsczHold.stop(); });
+
+/* ================= 侧栏 ================= */
+const JUMP = [['welcome','欢迎页'],['home','首页'],['choice','花样选择'],['edit','花样编辑'],['dk','对孔模式'],['menu','功能菜单'],['p1','一级参数'],['pwd','二级密码'],['p2','二级参数'],
+  ['e:1','参数修改'],['tack','加固缝'],['piece','计件设置'],['sys','系统设置'],['mon','监控'],['ver','版本信息'],
+  ['dbg','系统调试'],['pedal','踏板标定'],['angle','角度测试'],['act:bx','动作测试'],['origin','原点设置'],['reset','恢复出厂'],['err','故障'],['alarm','计件报警']];
+const thOf = v => v === 'home' || v === 'welcome' ? 'stop' : v === 'dk' ? 'run' : v.startsWith('e:') || v.startsWith('g:') || v === 'p1' || v === 'p2' ? 'stop' : v.startsWith('act') ? 'run' : PAGES[v].th;
+JUMP.forEach(([v,n]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v;
+  b.innerHTML = `<span class="dot ${thOf(v)}"></span>`; b.append(n);
+  b.onclick = () => { if (v === 'welcome') return boot(); if (v === 'dk') S.ready = true; stack = ['home']; if (v === 'p2') { S.pswOk = true; $('#simPsw').checked = true; } open(v); };
+  $('#jump').append(b); });
+document.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => {
+  const k = b.dataset.sim;
+  if (k === 'boot') return boot();
+  if (k === 'home') return open('home');
+  if (k === 'alarm') { log('C2 计件值到达目标'); stack = ['home']; return open('alarm'); }
+  S.err = {err:40, e7:7, e27:27}[k]; log(k === 'e7' ? '面板：重发 10 次失败 → E-07' : 'C2 故障码 ' + S.err);
+  /* 寻找初始位置期间出故障：主控报故障码 → 回原点做不完了，马上判没找到（之后 D1 照常发，"清除故障"才有用）；
+   * 通讯故障 E-07 不再等初始位置，当找到处理（首页不锁）。2026-10-15 代码审查改，同 OS proto.c home_pos_check / link_fail */
+  if (S.homePos === 'seek') { clearTimeout(homeT); S.homePos = k === 'e7' ? 'ok' : 'fail'; if (k !== 'e7') log('寻找初始位置期间 C2 报故障 → 判不在初始位置，D1 照常发'); }
+  cancelReady();   /* 出故障先取消准备，磨合开着一起关（2026-10-06 用户定） */
+  stack = ['home']; open('err');
+});
+$('#simRun').onchange = e => { S.running = e.target.checked;
+  /* 运行结束：运行中按过准备键就取消准备（磨合开着一起关） */
+  if (!S.running && S.unreadyPend) { cancelReady(); toast(tr('已取消准备','Ready cancelled')); }
+  render(); };
+$('#simPsw').onchange = e => { S.pswOk = e.target.checked; };
+$('#mach').onchange = e => { S.m = e.target.value; render(); };
+$('#lang').onchange = e => { S.lang = +e.target.value; PAR[20].v = S.lang; render(); };
+
+/* ================= 开机：欢迎页轮播 → 首页 ================= */
+let bootT = null;
+let homeT = null;
+function bootDone(){ clearTimeout(bootT); bootT = null; S.ready = false; open('home'); if (S.homePos === 'fail') toast(HOME_FAIL_TIP, 3000); }
+function boot(){
+  clearTimeout(bootT);
+  S.wIdx = 0; S.ready = false; stack = ['welcome']; curId = null; curTh = null;
+  $('#log').innerHTML = ''; logN = 0;
+  curId = 'welcome'; render();
+  log('上电：读取 Flash 参数与花样（store_init）');
+  ['B1 参数表（P1~P160）', 'B2 P111（前加固缝针数）', 'B2 P112（后加固缝针数）', 'A1 当前花样', 'D0=0 主界面'].forEach(c => log('握手 ' + c));
+  /* 握手后不马上发 D1：主控自己回初始位置，这期间收到 D1 就不回了（2026-10-14 用户上屏查出）。
+   * 看 C2 状态字 bit2（回原点过程中是 0，回完是 04）：报 04 就发第一条 D1；收到 D0 应答 2 秒后新收到的 C2 还是 0，也发 D1，并提示重新上电。
+   * 这里假定握手约 0.6 秒完成；侧栏"主控上电能回到初始位置"不勾就模拟没找到 */
+  S.homePos = 'seek'; log('握手完成：看 C2 状态字 bit2（初始位置），回完之前不发 D1');
+  clearTimeout(homeT);
+  const found = $('#simHome').checked;
+  homeT = setTimeout(() => {
+    S.homePos = found ? 'ok' : 'fail';
+    log(found ? 'C2 状态字 04：在初始位置 → D1=1 禁止运行（准备前）' : '收到 D0 应答 2 秒后 C2 状态字仍是 00：不在初始位置 → D1=1 禁止运行，提示重新上电');
+    if (curId === 'home') render();
+    if (!found && curId === 'home') toast(HOME_FAIL_TIP, 3000);   /* render 之后再弹，免得被重画盖掉 */
+  }, found ? 1800 : 2600);   /* 找到：假定回原点约 1.2 秒；没找到：握手约 0.6 秒 + 2 秒 */
+  const step = () => {
+    if (curId !== 'welcome') return;
+    if (S.wIdx < WELCOME_FRAMES - 1) { S.wIdx++; render(); bootT = setTimeout(step, WELCOME_MS); }
+    else bootDone();
+  };
+  bootT = setTimeout(step, WELCOME_MS);
+}
+
+/* ================= 缩放与导出 ================= */
+function fit(){ if (document.body.classList.contains('export')) { scr.style.transform = 'none'; return; }
+  const s = Math.min(1, (document.documentElement.clientWidth - 32 - 28) / 480);
+  scr.style.transform = 'scale(' + s + ')'; const vp = $('#vp'); vp.style.width = 480 * s + 'px'; vp.style.height = 854 * s + 'px'; }
+window.addEventListener('resize', fit);
+// #export-<页面> 仅显示该页（供截图导出 JPG），<页面> 同侧栏跳转值，冒号写作 _，结尾 -ready 表示已准备状态
+const h = location.hash.match(/^#export-([\w.~-]+)$/);
+if (h) {
+  document.body.classList.add('export');
+  let v = h[1];
+  if (v.endsWith('-en')) { v = v.slice(0, -3); S.lang = 2; PAR[20].v = 2; }     /* 结尾 -en 表示英文 */
+  const rdy = v.endsWith('-ready'); if (rdy) v = v.slice(0, -6);
+  v = v.replace('_', ':');
+  if (rdy) S.ready = true;
+  if (v.startsWith('err')) { S.err = +(v.split('-')[1] || 40); v = 'err'; }
+  if (v === 'p2') S.pswOk = true;
+  if (v === 'dk') S.ready = true;
+  open(v);
+} else boot();
+fit();
+})();
+</script>

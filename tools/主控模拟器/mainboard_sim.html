@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主控板模拟器</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --text:#1f2328; --muted:#687080; --line:#e2e5ea;
+  --accent:#2563eb; --accent-text:#ffffff; --rx:#1d4ed8; --tx:#15803d; --err:#dc2626; --warn:#b45309;
+  --chip:#eef1f6; --ok:#16a34a; --hl:#fff4c2;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101317; --panel:#181d23; --text:#e5e7eb; --muted:#98a1ad; --line:#2a3139;
+    --accent:#3b82f6; --accent-text:#ffffff; --rx:#93c5fd; --tx:#86efac; --err:#f87171; --warn:#fbbf24;
+    --chip:#222933; --ok:#4ade80; --hl:#4a3f12;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1{font-size:16px;margin:0 8px 0 0}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+select,input[type=number],input[type=text]{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+input[type=number]{width:84px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);display:inline-block;margin-right:6px}
+.dot.on{background:var(--ok)}
+main{display:grid;grid-template-columns:380px 1fr;gap:12px;padding:12px 16px}
+@media (max-width:980px){main{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+section h2{font-size:13px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+.grid2 > label{color:var(--muted);white-space:nowrap}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--chip);border-radius:12px;padding:1px 10px;font-size:12px}
+.hs{display:flex;flex-wrap:wrap;gap:6px}
+.hs span{border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:12px}
+.hs span.done{border-color:var(--ok);color:var(--ok)}
+table{border-collapse:collapse;width:100%}
+td,th{padding:2px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:12.5px}
+th{color:var(--muted);font-weight:600}
+.modes td:first-child{font-family:Consolas,monospace;width:40px}
+#banner{display:none;background:var(--err);color:#fff;padding:8px 16px}
+#log{font-family:Consolas,"Courier New",monospace;font-size:12.5px;height:56vh;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px;background:var(--bg)}
+.l{display:grid;grid-template-columns:96px 72px 1fr;gap:0 8px;padding:2px 4px;border-bottom:1px dashed var(--line)}
+.l .t{color:var(--muted)}
+.l .hex{word-break:break-all}
+.l .desc{grid-column:3;font-family:"Microsoft YaHei",system-ui,sans-serif;font-size:12.5px;color:var(--muted)}
+.l.rx .d{color:var(--rx)}
+.l.tx .d{color:var(--tx)}
+.l.err .d,.l.err .desc{color:var(--err)}
+.l.warn .d{color:var(--rx)}
+.l.warn .desc{color:var(--warn);font-weight:600}
+.l.note .desc{font-style:italic}
+#params{max-height:40vh;overflow:auto}
+tr.hl td{background:var(--hl)}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600}
+.warnbox{color:var(--warn);font-weight:600}
+code{font-family:Consolas,monospace;background:var(--chip);padding:0 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="banner">当前浏览器不支持 Web Serial（串口）接口，请用 Chrome 或 Edge 打开这个文件。</div>
+<header>
+  <h1>373 主控板模拟器</h1>
+  <span><span id="dot" class="dot"></span><span id="connText">未连接</span></span>
+  <label>波特率 <select id="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
+  <button id="btnConnect" class="primary">选择串口并连接</button>
+  <button id="btnDisconnect" disabled>断开</button>
+  <label><input type="checkbox" id="autoReply" checked> 自动应答</label>
+  <label title="页面在后台（被挡住、最小化、切到别的标签）时，浏览器会把非 0 的延时拖到 1 秒左右，应答会积压。平时保持 0。">应答延时 <input type="number" id="delay" value="0" min="0" max="2000"> ms</label>
+</header>
+
+<main>
+<div>
+  <section>
+    <h2>应答方式</h2>
+    <table class="modes" id="modeTable"></table>
+    <div class="row small">
+      <label><input type="checkbox" id="badSumFF" checked> 校验错时回 FF</label>
+    </div>
+    <div class="row">
+      <button id="presetOk">全部正常应答</button>
+      <button id="presetNone">全部不应答（测 E-07）</button>
+    </div>
+    <div class="row">
+      <button id="oneShotFF">下一条回 FF（测重发）</button>
+      <span id="oneShotState" class="small muted"></span>
+    </div>
+    <p class="small muted">正常应答 = <code>XX 00 XX</code>；回 FF = <code>XX FF 校验</code>，面板应该重发同一条；不应答 = 模拟主控板没回话。<br>命令只有在「正常应答」时才会生效（改参数、计件、模式），和真主控板一样。</p>
+  </section>
+
+  <section>
+    <h2>C2 应答内容（主控板报给面板的状态）</h2>
+    <div class="grid2">
+      <label>缝纫状态字</label>
+      <span class="small"><label><input type="checkbox" id="st0"> bit0 缝完一次</label> <label><input type="checkbox" id="st1"> bit1 运行</label> <label><input type="checkbox" id="st2" checked> bit2 在初始位置</label></span>
+      <label>上电回原点</label>
+      <span class="small"><label><input type="checkbox" id="simHoming" checked> 握手后模拟回初始位置</label> 用时 <input type="number" id="homeMs" value="1200" min="0" max="10000"> ms <label><input type="checkbox" id="homeOk" checked> 能回到</label><br><span class="muted">和真主控一样：收到握手 5 条（B1 → B2 P111 → B2 P112 → A1 → D0=0）后开始回原点，期间 C2 的 bit2 报 0，回完报 04（自动勾上 bit2）；回原点途中收到 D1 就中止，bit2 一直是 0。"能回到"不勾 = 回不到（bit2 一直 0），用来测面板"机器未在初始位置"</span></span>
+      <label>故障码</label><span><input type="number" id="c2err" value="40" min="1" max="255"> <button id="btnFault">触发故障</button> <button id="btnFaultClr">清除故障</button>
+        <span class="small">当前：<b id="faultNow">无</b></span><br><span class="small muted">点"触发故障"后 C2 一直报这个码，直到面板发 D1 = 0（故障页"清除故障"）或点"清除故障"</span></span>
+      <label>计件值</label><span><input type="number" id="c2piece" value="0" min="0" max="65535"></span>
+      <span></span><label class="small"><input type="checkbox" id="autoPiece" checked> 按面板发来的 B2 编号27 自动加减 / 重置</label>
+      <label>主轴速度</label><span><input type="number" id="c2speed" value="0" min="0" max="65535"></span>
+      <label>母线电压</label><span><input type="number" id="c2volt" value="310" min="0" max="65535"></span>
+      <label>主轴型号</label><span><input type="number" id="c2model" value="0" min="0" max="65535"></span>
+      <label>输入口状态字</label><span><input type="number" id="c2input" value="0" min="0" max="255"></span>
+      <label>踏板电压</label><span><input type="number" id="c2pedal" value="0" min="0" max="65535"></span>
+      <label>主轴版本号</label><span><input type="number" id="c2mver" value="100" min="0" max="65535"></span>
+      <label>步进版本号</label><span><input type="number" id="c2sver" value="100" min="0" max="65535"></span>
+      <label>上停针角度</label><span><input type="number" id="c2angle" value="0" min="0" max="65535"></span>
+      <label>主轴软件番号</label><span><input type="number" id="c2msoft" value="0" min="0" max="65535"></span>
+      <label>步进软件番号</label><span><input type="number" id="c2ssoft" value="0" min="0" max="65535"></span>
+      <label>扩展板番号</label><span><input type="number" id="c2extno" value="0" min="0" max="65535"></span>
+      <label>扩展板版本</label><span><input type="number" id="c2extver" value="0" min="0" max="65535"></span>
+      <label>角度测试（C4）</label><span><input type="number" id="c4angle" value="268" min="0" max="359"> 度
+        <label class="small"><input type="checkbox" id="c4fault"> 测试故障</label>
+        <span class="small">状态：<b id="c4state">未开始</b></span><br>
+        <span class="small muted">面板角度测试页发 D2 = 1（启动）后，2 秒报"测试完成"和这个角度（面板启动时紧跟的 D2 = 0 不中止）</span></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>手动发送</h2>
+    <div class="row"><input type="text" id="manualHex" style="flex:1;min-width:200px" placeholder="十六进制，例如 B2 00 B2"></div>
+    <div class="row">
+      <label class="small"><input type="checkbox" id="manualSum"> 末尾自动补校验和</label>
+      <button id="btnManual">发送</button>
+    </div>
+  </section>
+</div>
+
+<div>
+  <section>
+    <h2>面板状态（根据收到的命令推算）</h2>
+    <div class="row"><span class="muted small">握手：</span><div class="hs" id="hs"></div><span id="hsDone" class="small"></span></div>
+    <div class="grid2" style="margin-top:6px">
+      <label>主控板模式（D0）</label><span id="stMode">—</span>
+      <label>运行许可（D1）</label><span id="stRun">—</span>
+      <label>当前花样（A1）</label><span id="stPatt" class="small">—</span>
+      <label>计件值</label><span id="stPiece">0</span>
+      <label>开关类参数</label><span id="stSw" class="small">—</span>
+    </div>
+    <div class="row" style="margin-top:6px"><span class="muted small">统计：</span><div class="chips" id="stats"></div><button id="btnResetStats" class="small">清零</button></div>
+  </section>
+
+  <section>
+    <h2>通讯记录</h2>
+    <div class="row small">
+      <label><input type="checkbox" id="hideC2" checked> 隐藏 C2 轮询</label>
+      <label><input type="checkbox" id="autoScroll" checked> 自动滚动</label>
+      <button id="btnClear">清空</button>
+      <button id="btnExport">导出 txt</button>
+      <button id="btnExportDir" title="第一次导出会自动让你选；选 mainboard_sim.html 所在的“主控模拟器”文件夹">更换保存文件夹</button>
+      <span id="exportDir" class="muted"></span>
+    </div>
+    <div id="log"></div>
+  </section>
+
+  <section>
+    <details>
+      <summary>参数表（B1 批量 + B2 单个，最近改动的会高亮）</summary>
+      <div id="params" style="margin-top:6px"><table><thead><tr><th>编号</th><th>名称</th><th>值</th><th>十六进制</th></tr></thead><tbody id="paramBody"></tbody></table></div>
+    </details>
+  </section>
+</div>
+</main>
+
+<script>
+/* ======================= 协议常量 ======================= */
+const PARAM_NAMES = {"1":"最大缝纫速度","2":"最低转速","3":"踏板加速曲线（保留）","4":"（保留）","5":"（保留）","6":"最大X原点位置设定（保留）","7":"最大Y原点位置设定（保留）","8":"（保留）","9":"（保留）","10":"（保留）","11":"慢启动设定","12":"慢启动针数","13":"慢启动速度","14":"最大X缩放值设定（保留）","15":"最大Y缩放值设定（保留）","16":"最大X轴补偿量设定（保留）","17":"最大Y轴补偿量设定（保留）","18":"最大压脚高度设定（保留）","19":"计数加减方式（保留）","20":"中英文切换","21":"语音音量调整","22":"电机驱动方向（保留）","23":"LED灯亮度调节","24":"显示屏背光亮度设定","25":"自动磨合运行设定","26":"自动磨合运行间隔时间","27":"计件值设定","28":"计件模式设定","29":"计件倍率","30":"（保留）","31":"剪线电磁铁开关","32":"（保留）","33":"电机初始角度（保留）","34":"上停针角度","35":"下停针角度（保留）","36":"剪线动作延迟启动时间","37":"剪线角度","38":"剪线全功率时间","39":"剪线动作总时间","40":"剪刀动作维持功率调整","41":"剪刀动作释放保护时间","42":"（保留）","43":"剪刀动作复位开关使能（保留）","44":"（保留）","45":"（保留）","46":"拨线动作延时启动时间","47":"拨线动作时间","48":"拨线动作全功率时间","49":"（保留）","50":"拨线动作维持功率调整","51":"拨线动作释放保护时间","52":"（保留）","53":"（保留）","54":"（保留）","55":"拨线电磁铁开启","56":"压脚动作延时启动时间","57":"压脚动作行程","58":"压脚动作全功率时间","59":"（保留）","60":"压脚动作维持功率调整","61":"压脚动作释放保护时间","62":"压脚保护时间","63":"夹线全功率（保留）","64":"夹线全功率时间（保留）","65":"夹线维持功率（保留）","66":"夹线角度（保留）","67":"夹线维持时间（保留）","68":"夹线动作释放保护时间（保留）","69":"（保留）","70":"电机最大电流限制","71":"最高速度锁定","72":"系统密码","73":"（保留）","74":"（保留）","75":"（保留）","76":"主电机锁定时间（保留）","77":"步进原点偏移量（保留）","78":"步进剪线进刀速度（保留）","79":"（保留）","80":"步进抬压脚速度","81":"步进放压脚速度","82":"步进剪线进刀加速曲线（保留）","83":"步进剪线进刀减速曲线（保留）","84":"步进剪线退刀加速曲线（保留）","85":"步进剪线退刀减速曲线（保留）","86":"步进剪线最大速度（保留）","87":"步进抬压脚加速曲线","88":"步进抬压脚减速曲线","89":"步进放压脚加速曲线","90":"步进放压脚减速曲线","91":"步进压脚最大速度（保留）","92":"（保留）","93":"（保留）","94":"（保留）","95":"（保留）","96":"（保留）","97":"（保留）","98":"（保留）","99":"（保留）","100":"（保留）","101":"X电机起针同步角度","102":"（保留）","103":"Y电机起针同步角度","104":"（保留）","105":"（保留）","106":"X加速曲线","107":"X减速曲线","108":"Y加速曲线","109":"Y减速曲线","110":"（保留）","111":"前加固缝针数","112":"后加固缝针数","113":"前加固缝X轴移动间距","114":"后加固缝X轴移动间距","115":"前加固缝Y轴移动间距","116":"后加固缝Y轴移动间距","117":"起缝加固针功能开启","118":"起缝加固针挂载针序","119":"起缝加固针X偏移","120":"起缝加固针Y偏移","121":"X电机方向","122":"Y电机方向","123":"踏板下踩最大值（保留）","124":"踏板下踩一档值（保留）","125":"踏板归中值（保留）","126":"踏板后踩值（保留）","127":"（保留）","128":"前加固缝挂载针序","129":"后加固缝挂载针序","130":"压脚下落角度","131":"最后一针模式","132":"起针点选择","133":"X全局花样原点","134":"Y全局花样原点","135":"缝纫间隔时间","136":"","137":"缩放模式选择","138":"","139":"对孔第一针选择","140":"","141":"","142":"","143":"","144":"","145":"","146":"","147":"","148":"","149":"","150":"","151":"","152":"","153":"","154":"","155":"","156":"","157":"","158":"","159":"","160":"","161":"（保留）","162":"（保留）","163":"（保留）","164":"（保留）","165":"（保留）","166":"（保留）","167":"（保留）","168":"（保留）","169":"（保留）","170":"（保留）","171":"（保留）","172":"（保留）","173":"（保留）","174":"（保留）","175":"（保留）","176":"（保留）","177":"（保留）","178":"（保留）","179":"（保留）","180":"（保留）","181":"（保留）","182":"（保留）","183":"（保留）","184":"（保留）","185":"（保留）","186":"（保留）","187":"（保留）","188":"（保留）","189":"（保留）","190":"（保留）","191":"（保留）","192":"（保留）","193":"（保留）","194":"（保留）","195":"（保留）","196":"（保留）","197":"（保留）","198":"（保留）","199":"（保留）","200":"（保留）","201":"（保留）","202":"（保留）","203":"（保留）","204":"（保留）","205":"（保留）","206":"（保留）","207":"（保留）","208":"（保留）","209":"（保留）","210":"（保留）","211":"（保留）","212":"（保留）","213":"（保留）","214":"（保留）","215":"（保留）","216":"（保留）","217":"（保留）","218":"（保留）","219":"（保留）","220":"（保留）","221":"（保留）","222":"（保留）","223":"（保留）","224":"（保留）","225":"（保留）","226":"（保留）","227":"（保留）","228":"（保留）","229":"（保留）","230":"（保留）","231":"（保留）","232":"（保留）","233":"（保留）","234":"（保留）","235":"（保留）","236":"（保留）","237":"（保留）","238":"（保留）","239":"（保留）","240":"（保留）","241":"（保留）","242":"（保留）","243":"（保留）","244":"（保留）","245":"（保留）","246":"字体颜色调整（保留）","247":"字体颜色调整（保留）","248":"背景颜色调整（保留）","249":"背景颜色调整（保留）","250":"预留（保留）","251":"（保留）","252":"（保留）","253":"（保留）","254":"（保留）","255":"（保留）","256":"（保留）","257":"（保留）","258":"（保留）","259":"（保留）","260":"（保留）","261":"（保留）","262":"（保留）","263":"（保留）","264":"（保留）","265":"（保留）","266":"（保留）","267":"（保留）","268":"（保留）","269":"（保留）","270":"（保留）"};
+PARAM_NAMES[244] = '前固缝开关（面板侧，不发主控）';
+PARAM_NAMES[245] = '后固缝开关（面板侧，不发主控）';
+
+/* 面板发来的每种命令的帧长（字节） */
+const LEN = {0xA1:33, 0xB1:323, 0xB2:7, 0xB4:7, 0xC2:3, 0xC4:3, 0xD0:4, 0xD1:4, 0xD2:4};
+const CMDS = [
+  [0xA1, 'A1', '当前花样'],
+  [0xB1, 'B1', '批量参数（160 个）'],
+  [0xB2, 'B2', '单个参数'],
+  [0xB4, 'B4', '单个参数（补充）'],
+  [0xC2, 'C2', '状态查询'],
+  [0xC4, 'C4', '角度测试查询'],
+  [0xD0, 'D0', '设置模式'],
+  [0xD1, 'D1', '运行许可'],
+  [0xD2, 'D2', '运行 / 停止'],
+];
+const D0_MODES = ['正常缝纫','老化','对孔','复位','电机角度初始化','剪刀测试','拨线测试','原点设置','装机模式'];
+const PATT_FIELDS = ['花型','速度','针数','X原点','Y原点','X缩放','Y缩放','X补偿1','Y补偿1','X补偿2','Y补偿2','预留1','预留2','预留3','预留4'];
+const PIECE_ADD = 0xFFFE, PIECE_SUB = 0xFFFF;
+
+/* ======================= 小工具 ======================= */
+const $ = id => document.getElementById(id);
+const hex2 = b => b.toString(16).toUpperCase().padStart(2, '0');
+const toHex = arr => Array.from(arr, hex2).join(' ');
+const sum8 = (arr, n) => { let s = 0; for (let i = 0; i < n; i++) s += arr[i]; return s & 0xFF; };
+const w16 = (a, i) => (a[i] << 8) | a[i + 1];
+const put16 = (a, i, v) => { a[i] = (v >> 8) & 0xFF; a[i + 1] = v & 0xFF; };
+const num = id => { const v = parseInt($(id).value, 10); return isNaN(v) ? 0 : v; };
+const cmdName = h => { const c = CMDS.find(c => c[0] === h); return c ? c[1] : hex2(h); };
+const pName = no => PARAM_NAMES[no] || '';
+function clock() {
+  const d = new Date();
+  return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0');
+}
+
+/* ======================= 状态 ======================= */
+const S = {
+  port: null, reader: null, writer: null, connected: false,
+  rx: [], junk: [], lastRx: 0,
+  params: new Array(271).fill(null), hlUntil: new Array(271).fill(0),
+  mode: null, run: null, patt: null,
+  hs: {B1:false, B111:false, B112:false, A1:false, D0:false},
+  lastHex: '', repeat: 0, lastAckOk: false,
+  stats: {},
+  oneShotFF: false,
+  ang: {state: 0, timer: 0},   /* 角度测试：state 0 未开始 / 1 测试中 / 2 完成 */
+  homing: '',       /* 上电回原点：'' 没开始 / 'run' 回原点中 / 'done' 回完了 / 'fail' 没回到 / 'abort' 途中收到 D1 中止了（2026-10-15 加） */
+  homeTimer: 0,
+  fault: 0,          /* 主控当前报的故障码，0 = 无；点"触发故障"置上，面板 D1 = 0 或点"清除故障"清掉 */
+  logs: [],
+};
+
+/* ======================= 应答方式表 ======================= */
+(function buildModeTable() {
+  const t = $('modeTable');
+  for (const [, n, desc] of CMDS) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + n + '</td><td class="small muted">' + desc + '</td><td><select id="mode-' + n + '">'
+      + '<option value="ok">正常应答</option><option value="ff">回 FF</option><option value="none">不应答</option></select></td>';
+    t.appendChild(tr);
+  }
+})();
+function replyMode(h) {
+  if (!$('autoReply').checked) return 'none';
+  const el = $('mode-' + cmdName(h));
+  return el ? el.value : 'ok';
+}
+function setAllModes(v) { for (const c of CMDS) $('mode-' + c[1]).value = v; }
+$('presetOk').onclick = () => { setAllModes('ok'); $('autoReply').checked = true; };
+$('presetNone').onclick = () => setAllModes('none');
+$('oneShotFF').onclick = () => { S.oneShotFF = !S.oneShotFF; renderOneShot(); };
+function renderOneShot() { $('oneShotState').textContent = S.oneShotFF ? '已就绪：下一条非 C2 命令回 FF' : ''; }
+
+/* ======================= 日志 ======================= */
+/* 记录分两份上限：
+ *   MAX_KEEP  内存里保留的条数（导出 txt 用）。C2 轮询每秒约 10 行，20 万条约 5 个半小时。
+ *             以前和界面共用 3000 条，只能存 5 分钟，导出时开头的操作（包括开机握手）都丢了（用户 2026-10-01 反馈）
+ *   MAX_LOG   界面上显示的条数，太多浏览器会卡 */
+const MAX_KEEP = 200000;
+const MAX_LOG = 3000;
+const DIR = {rx: '面板 →', tx: '← 模拟器', err: '错误', warn: '面板 →', note: '说明'};
+function log(kind, hex, desc, isC2) {
+  const e = {t: clock(), kind: kind, hex: hex, desc: desc, isC2: !!isC2};
+  S.logs.push(e);
+  if (S.logs.length > MAX_KEEP) S.logs.splice(0, S.logs.length - MAX_KEEP);
+  if (!(e.isC2 && $('hideC2').checked)) appendLog(e);
+}
+function appendLog(e) {
+  const box = $('log');
+  const div = document.createElement('div');
+  div.className = 'l ' + e.kind;
+  div.innerHTML = '<span class="t"></span><span class="d"></span><span class="hex"></span><span class="desc"></span>';
+  div.querySelector('.t').textContent = e.t;
+  div.querySelector('.d').textContent = DIR[e.kind] || '';
+  div.querySelector('.hex').textContent = e.hex;
+  div.querySelector('.desc').textContent = e.desc;
+  box.appendChild(div);
+  while (box.childElementCount > MAX_LOG) box.removeChild(box.firstChild);
+  if ($('autoScroll').checked) box.scrollTop = box.scrollHeight;
+}
+/* 重画界面上的记录：只画最后 MAX_LOG 条要显示的（全部记录还在 S.logs 里，导出时都会导出） */
+function rerenderLog() {
+  $('log').innerHTML = '';
+  const hide = $('hideC2').checked;
+  const shown = S.logs.filter(e => !(e.isC2 && hide));
+  for (const e of shown.slice(-MAX_LOG)) appendLog(e);
+}
+$('hideC2').onchange = rerenderLog;
+$('btnClear').onclick = () => { S.logs = []; $('log').innerHTML = ''; };
+/* ---- 导出 txt：直接写进选定的文件夹（一般选这个 html 所在的"主控模拟器"文件夹） ----
+ * 浏览器拿不到 html 自己所在的路径，所以第一次导出时选一次文件夹，
+ * 文件夹句柄存在 IndexedDB 里，以后导出直接写入，不弹下载框。
+ * 浏览器重新打开后第一次写入会问一次"允许编辑文件"，点允许即可。
+ * 不支持 File System Access 的浏览器退回普通下载。 */
+const DB_NAME = 'mainboard_sim', DB_STORE = 'kv', DIR_KEY = 'exportDir';
+function idb(mode, fn) {
+  return new Promise((ok, bad) => {
+    const rq = indexedDB.open(DB_NAME, 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore(DB_STORE);
+    rq.onerror = () => bad(rq.error);
+    rq.onsuccess = () => {
+      const tx = rq.result.transaction(DB_STORE, mode), r = fn(tx.objectStore(DB_STORE));
+      tx.oncomplete = () => ok(r && r.result); tx.onerror = () => bad(tx.error);
+    };
+  });
+}
+const getDir = () => idb('readonly', s => s.get(DIR_KEY)).catch(() => null);
+const setDir = h => idb('readwrite', s => s.put(h, DIR_KEY));
+/* 选文件夹并记住 */
+async function pickDir() {
+  const h = await window.showDirectoryPicker({id: 'mainboard_sim_log', mode: 'readwrite'});
+  await setDir(h);
+  renderDir(h);
+  return h;
+}
+function renderDir(h) { $('exportDir').textContent = h ? '保存到：' + h.name + ' 文件夹' : '未选保存文件夹'; }
+async function exportLog() {
+  const txt = '﻿' + S.logs.map(e => e.t + '\t' + (DIR[e.kind] || '') + '\t' + e.hex + '\t' + e.desc).join('\r\n');
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  /* 文件名用本地时间（原来用 toISOString 是 UTC，比北京时间差 8 小时） */
+  const name = '通讯记录_' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + '-' + p(d.getMinutes()) + '-' + p(d.getSeconds()) + '.txt';
+  if (!window.showDirectoryPicker) {        /* 不支持：普通下载 */
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([txt], {type: 'text/plain'}));
+    a.download = name; a.click();
+    return;
+  }
+  try {
+    let dir = await getDir();
+    if (dir && (await dir.queryPermission({mode: 'readwrite'})) !== 'granted'
+        && (await dir.requestPermission({mode: 'readwrite'})) !== 'granted') dir = null;
+    if (!dir) dir = await pickDir();
+    const f = await dir.getFileHandle(name, {create: true});
+    const w = await f.createWritable();
+    await w.write(txt); await w.close();
+    log('note', '', '通讯记录已保存：' + dir.name + '\\' + name);
+  } catch (e) {
+    if (e.name !== 'AbortError') log('err', '', '导出失败：' + e.message);
+  }
+}
+$('btnExport').onclick = exportLog;
+$('btnExportDir').onclick = () => pickDir().catch(e => { if (e.name !== 'AbortError') log('err', '', '选文件夹失败：' + e.message); });
+getDir().then(renderDir);
+
+/* ======================= 统计 ======================= */
+function stat(k) { S.stats[k] = (S.stats[k] || 0) + 1; renderStats(); }
+function renderStats() {
+  const keys = Object.keys(S.stats);
+  $('stats').innerHTML = keys.length ? keys.map(k => '<span class="chip">' + k + ' ' + S.stats[k] + '</span>').join('')
+                                     : '<span class="small muted">—</span>';
+}
+$('btnResetStats').onclick = () => { S.stats = {}; renderStats(); };
+
+/* ======================= 面板状态显示 ======================= */
+const HS_ITEMS = [['B1','B1'],['B111','B2 #111'],['B112','B2 #112'],['A1','A1'],['D0','D0']];
+function renderState() {
+  $('hs').innerHTML = HS_ITEMS.map(([k, n]) => '<span class="' + (S.hs[k] ? 'done' : '') + '">' + (S.hs[k] ? '✓ ' : '') + n + '</span>').join('');
+  const all = HS_ITEMS.every(([k]) => S.hs[k]);
+  $('hsDone').textContent = all ? '握手完成' : '';
+  $('hsDone').style.color = all ? 'var(--ok)' : '';
+  if (S.mode === null) { $('stMode').textContent = '—'; $('stMode').className = ''; }
+  else {
+    $('stMode').textContent = S.mode + ' ' + (D0_MODES[S.mode] || '未知') + (S.mode === 1 ? '  ⚠ 老化模式' : '');
+    $('stMode').className = S.mode === 1 ? 'warnbox' : '';
+  }
+  $('stRun').textContent = S.run === null ? '—' : (S.run ? '允许运行' : '禁止运行');
+  $('stPatt').textContent = S.patt ? PATT_FIELDS.slice(0, 11).map((n, i) => n + ' ' + S.patt[i]).join('，') : '—';
+  $('stPiece').textContent = num('c2piece');
+  const v = no => S.params[no] === null ? '?' : S.params[no];
+  $('stSw').textContent = 'LED灯亮度 K23 = ' + v(23) + '，扫线 K55 = ' + v(55)
+    + '，前加固缝针数 K111 = ' + v(111) + '，后加固缝针数 K112 = ' + v(112) + '（111/112 为 0 表示固缝关）';
+}
+
+/* ======================= 参数表 ======================= */
+(function buildParamTable() {
+  const tb = $('paramBody');
+  for (let no = 1; no <= 270; no++) {
+    const tr = document.createElement('tr');
+    tr.id = 'p' + no;
+    tr.innerHTML = '<td>K' + no + '</td><td class="muted"></td><td class="v">—</td><td class="h muted">—</td>';
+    tr.children[1].textContent = pName(no);
+    tb.appendChild(tr);
+  }
+})();
+function setParam(no, val) {
+  if (no < 1 || no > 270) return;
+  const changed = S.params[no] !== val;
+  S.params[no] = val;
+  const tr = $('p' + no);
+  tr.querySelector('.v').textContent = val;
+  tr.querySelector('.h').textContent = '0x' + val.toString(16).toUpperCase().padStart(4, '0');
+  if (changed) { S.hlUntil[no] = Date.now() + 4000; tr.classList.add('hl'); }
+}
+setInterval(() => {
+  const now = Date.now();
+  for (let no = 1; no <= 270; no++)
+    if (S.hlUntil[no] && now > S.hlUntil[no]) { S.hlUntil[no] = 0; $('p' + no).classList.remove('hl'); }
+}, 500);
+
+/* ======================= 解码：写进日志的说明 ======================= */
+function describe(f) {
+  const h = f[0];
+  switch (h) {
+    case 0xA1: {
+      const w = []; for (let i = 0; i < 15; i++) w.push(w16(f, 2 + i * 2));
+      return '花样：' + PATT_FIELDS.slice(0, 11).map((n, i) => n + ' ' + w[i]).join('，');
+    }
+    case 0xB1: {
+      const diff = [];
+      for (let i = 0; i < 160; i++) {
+        const no = i + 1, v = w16(f, 2 + i * 2);
+        if (S.params[no] !== null && S.params[no] !== v) diff.push('K' + no + ' ' + S.params[no] + '→' + v);
+      }
+      const first = S.params.slice(1, 161).every(x => x === null);
+      let s = '160 个参数（K1~K160）';
+      if (first) s += '，首次收到';
+      else if (diff.length) s += '，比上次变了 ' + diff.length + ' 个：' + diff.slice(0, 8).join('，') + (diff.length > 8 ? ' …' : '');
+      else s += '，和上次相同';
+      return s;
+    }
+    case 0xB2: case 0xB4: {
+      const no = w16(f, 2), v = w16(f, 4);
+      const tag = h === 0xB4 ? '（B4）' : '';
+      if (no === 27 && v === PIECE_ADD) return '计件 +1 请求' + tag;
+      if (no === 27 && v === PIECE_SUB) return '计件 −1 请求' + tag;
+      if (no === 27) return '计件重置为 ' + v + '（K27 计件值设定）' + tag;
+      return 'K' + no + ' ' + pName(no) + ' = ' + v + tag;
+    }
+    case 0xC2: return '状态查询';
+    case 0xC4: return '角度测试查询';
+    case 0xD0: {
+      const m = f[2];
+      /* 老化模式：握手还没完成（开机时）收到是错的，要警告；握手完成后是系统设置里打开了磨合运行，只提示 */
+      if (m === 1) return '模式 = 1 老化' + (S.hs.D0 ? '（系统设置打开了磨合运行）' : '  ⚠ 老化模式！开机握手不应该收到这个');
+      return '模式 = ' + m + ' ' + (D0_MODES[m] || '未知');
+    }
+    case 0xD1: return (f[2] & 1) ? '禁止运行' : '允许运行';
+    case 0xD2: return f[2] === 1 ? '运行' : f[2] === 0 ? '停止' : '值 ' + f[2];
+  }
+  return '';
+}
+
+/* ======================= 命令生效（只在正常应答时） ======================= */
+function apply(f) {
+  const h = f[0];
+  switch (h) {
+    case 0xA1:
+      S.patt = []; for (let i = 0; i < 15; i++) S.patt.push(w16(f, 2 + i * 2));
+      S.hs.A1 = true;
+      break;
+    case 0xB1:
+      /* B1 只在握手时发，收到就当作新一轮握手开始 */
+      S.hs = {B1:true, B111:false, B112:false, A1:false, D0:false};
+      clearTimeout(S.homeTimer); S.homing = '';      /* 新一轮握手，回原点从头算 */
+      for (let i = 0; i < 160; i++) setParam(i + 1, w16(f, 2 + i * 2));
+      break;
+    case 0xB2: case 0xB4: {
+      const no = w16(f, 2), v = w16(f, 4);
+      if (no === 27 && (v === PIECE_ADD || v === PIECE_SUB)) {
+        if ($('autoPiece').checked) {
+          const p = num('c2piece');
+          $('c2piece').value = v === PIECE_ADD ? Math.min(65535, p + 1) : Math.max(0, p - 1);
+        }
+      } else {
+        setParam(no, v);
+        if (no === 27 && $('autoPiece').checked) $('c2piece').value = v;
+      }
+      if (no === 111) S.hs.B111 = true;
+      if (no === 112) S.hs.B112 = true;
+      break;
+    }
+    case 0xD0:
+      S.mode = f[2]; S.hs.D0 = true;
+      /* 握手 5 条都收到（最后这条 D0 = 0）：真主控这时自己开始回初始位置（2026-10-14 用户用真主控查出） */
+      if (S.mode === 0 && !S.homing && S.hs.B1 && S.hs.B111 && S.hs.B112 && S.hs.A1 && $('simHoming').checked) homeStart();
+      if (S.mode !== 4) setAngle(0);          /* 离开角度测试模式，测试状态清掉 */
+      break;
+    case 0xD2:
+      /* 角度测试模式（D0 = 4）下：D2 = 1 启动测试，模拟主控测 2 秒后报完成。
+       * 面板按"启动"会连发 D2 = 1、D2 = 0 两条（和原 GD 程序一样，2026-10-06 改），所以 D2 = 0 不中止测试，只记日志 */
+      if (S.mode === 4 && f[2] === 1) {
+        setAngle(1);
+        clearTimeout(S.ang.timer);
+        S.ang.timer = setTimeout(() => { if (S.ang.state === 1) { setAngle(2); log('note', '', '模拟主控：角度测试完成，' + num('c4angle') + ' 度'); } }, 2000);
+      }
+      break;
+    case 0xD1:
+      S.run = !(f[2] & 1);
+      /* 回原点途中收到 D1：真主控就不回了，bit2 一直 0，之后电机角度测试按启动不动作（面板不该这样发） */
+      if (S.homing === 'run') {
+        clearTimeout(S.homeTimer); S.homing = 'abort';
+        log('warn', '', '回原点途中收到 D1：真主控会中止回原点（bit2 一直是 0），面板发早了');
+      }
+      /* 面板故障页"清除故障"发 D1 = 0（允许运行）请求清除，由主控决定（原型 errclr）。模拟主控：收到就清 */
+      if (S.run && S.fault) setFault(0, '收到 D1 = 0，模拟主控清除故障');
+      break;
+  }
+  renderState();
+}
+
+/* 握手完成后模拟主控回初始位置：bit2 先报 0，"用时"到了报 04（"能回到"不勾就一直 0） */
+function homeStart() {
+  S.homing = 'run';
+  $('st2').checked = false;
+  log('note', '', '握手完成：模拟主控开始回初始位置（C2 bit2 报 0）');
+  clearTimeout(S.homeTimer);
+  S.homeTimer = setTimeout(() => {
+    if (S.homing !== 'run') return;
+    if ($('homeOk').checked) { S.homing = 'done'; $('st2').checked = true; log('note', '', '模拟主控：回到初始位置（C2 bit2 报 04）'); }
+    else { S.homing = 'fail'; log('note', '', '模拟主控：没回到初始位置（C2 bit2 一直 0）'); }
+  }, Math.max(0, num('homeMs')));
+}
+
+/* ======================= 组应答 ======================= */
+function ackFrame(h, head) { return [h, head, (h + head) & 0xFF]; }
+function c2Reply() {
+  /* 字段位置按《373通讯协议V2.0》：第 N 字节 = 下标 N-1 */
+  const r = new Array(42).fill(0);
+  r[0] = 0xC2; r[1] = 0x00;
+  r[2] = ($('st0').checked ? 1 : 0) | ($('st1').checked ? 2 : 0) | ($('st2').checked ? 4 : 0);
+  r[3] = S.fault & 0xFF;              /* 只在点了"触发故障"之后才报，清除后为 0 */
+  put16(r, 4, num('c2speed'));  put16(r, 6, num('c2volt'));
+  put16(r, 8, num('c2model'));  r[10] = num('c2input') & 0xFF;
+  put16(r, 11, num('c2pedal')); put16(r, 13, num('c2mver'));
+  put16(r, 15, num('c2sver'));  put16(r, 17, num('c2angle'));
+  put16(r, 19, num('c2piece')); put16(r, 21, num('c2msoft'));
+  put16(r, 23, num('c2ssoft')); put16(r, 25, num('c2extno'));
+  put16(r, 27, num('c2extver'));
+  r[41] = sum8(r, 41);
+  return r;
+}
+
+/* C4 应答（6 字节）：[C4][00][标志][角度低 8 位][故障码][累加和]
+ *   标志 bit0 = 测试完成，bit1 = 测试故障，bit7 = 角度第 9 位（角度 0~359 要 9 位）——同面板 proto.h 的 C4_STATE */
+function c4Reply() {
+  const a = Math.max(0, Math.min(359, num('c4angle')));
+  const r = [0xC4, 0x00, 0, a & 0xFF, S.fault & 0xFF, 0];
+  r[2] = (S.ang.state === 2 ? 1 : 0) | ($('c4fault').checked ? 2 : 0) | (a > 255 ? 0x80 : 0);
+  r[5] = sum8(r, 5);
+  return r;
+}
+function setAngle(st) {
+  if (!st) clearTimeout(S.ang.timer);
+  S.ang.state = st;
+  $('c4state').textContent = ['未开始', '测试中', '完成'][st];
+}
+
+/* ======================= 发送（排队，一条发完再发下一条） =======================
+ * 【延时为 0 时不走 setTimeout】页面在后台时 Chrome 会把定时器压到 1 秒一次，
+ * 应答就变成每秒一条，而面板每秒要问好几次 C2，应答越积越多；
+ * 切回前台时积压的几十条一口气发出去，线上连续好几秒不停，
+ * 面板断不出帧、重发 10 次失败就报 E-07（2026-09-24 实测遇到）。
+ * 真主控板是收到一条回一条，不会这样，所以延时默认 0。
+ *
+ * 【过期的 C2 应答不发】排队时如果后面又来了新的 C2 请求，
+ * 旧的那条应答面板早就超时重发了，发出去只会占线，直接丢掉。 */
+let wq = Promise.resolve();
+let c2Gen = 0;
+function send(bytes, desc, isC2, useDelay) {
+  const d = (useDelay === false) ? 0 : Math.max(0, num('delay'));
+  const gen = isC2 ? ++c2Gen : 0;
+  wq = wq.then(() => d > 0 ? new Promise(r => setTimeout(r, d)) : null).then(async () => {
+    if (isC2 && gen !== c2Gen) return;               /* 已经有更新的 C2 请求，这条过期了 */
+    if (!S.writer) { log('err', toHex(bytes), '未连接，没有发出去'); return; }
+    await S.writer.write(new Uint8Array(bytes));
+    log('tx', toHex(bytes), desc, isC2);
+  }).catch(e => log('err', '', '发送失败：' + e.message));
+}
+
+/* ======================= 处理一帧 ======================= */
+function handleFrame(f) {
+  const h = f[0], n = f.length, hx = toHex(f);
+  const sumOk = sum8(f, n - 1) === f[n - 1];
+  const isC2 = h === 0xC2 || h === 0xC4;    /* C2、C4 都是轮询，记录里一起隐藏，不算重发 */
+
+  /* 面板在重发：和上一条完全相同，而且上一条我们没有正常应答（回了 FF、没回、校验错）。
+   * 上一条已经正常应答过，再来一条一样的就是新命令，比如连按两次计件加。 */
+  let rep = '';
+  if (!isC2) {
+    if (hx === S.lastHex && !S.lastAckOk) { S.repeat++; rep = '（重发 第 ' + S.repeat + ' 次）'; stat('重发'); }
+    else S.repeat = 0;
+    S.lastHex = hx;
+    S.lastAckOk = false;
+  }
+  stat(cmdName(h));
+
+  if (!sumOk) {
+    stat('校验错');
+    log('err', hx, cmdName(h) + ' 校验和错误（应该是 ' + hex2(sum8(f, n - 1)) + '）');
+    if ($('badSumFF').checked && $('autoReply').checked) send(ackFrame(h, 0xFF), '校验错，回 FF');
+    return;
+  }
+
+  const desc = describe(f) + (f[1] !== 0 ? '  数据头是 ' + hex2(f[1]) + '，不是 00' : '') + rep;
+  log((h === 0xD0 && f[2] === 1) ? 'warn' : 'rx', hx, desc, isC2);
+
+  let mode = replyMode(h);
+  if (S.oneShotFF && !isC2 && mode === 'ok') { mode = 'ff'; S.oneShotFF = false; renderOneShot(); }
+
+  if (!isC2) S.lastAckOk = (mode === 'ok');
+
+  if (mode === 'ok') {
+    apply(f);
+    if (h === 0xC4) {
+      const r = c4Reply();
+      send(r, 'C4 应答：' + (r[2] & 1 ? '完成' : '未完成') + (r[2] & 2 ? '，故障' : '') + '，角度 ' + (((r[2] & 0x80) ? 256 : 0) + r[3]), true);
+    } else if (isC2) {
+      const r = c2Reply();
+      send(r, 'C2 应答：故障码 ' + r[3] + '，计件 ' + w16(r, 19), true);
+    } else {
+      send(ackFrame(h, 0x00), '应答 OK');
+    }
+  } else if (mode === 'ff') {
+    stat('回FF');
+    send(ackFrame(h, 0xFF), '回 FF（面板应该重发这一条）', isC2);
+  } else if (!isC2) {
+    log('note', '', '按设置不应答');
+  }
+}
+
+/* ======================= 收数据、切帧 ======================= */
+function flushJunk() {
+  if (S.junk.length) { log('err', toHex(S.junk), '无法识别的 ' + S.junk.length + ' 个字节，已丢弃'); stat('杂字节'); S.junk = []; }
+}
+function onData(chunk) {
+  for (const b of chunk) S.rx.push(b);
+  S.lastRx = performance.now();
+  parseRx();
+}
+function parseRx() {
+  while (S.rx.length) {
+    const h = S.rx[0], n = LEN[h];
+    if (!n) { S.junk.push(S.rx.shift()); continue; }
+    if (S.rx.length < n) break;                    /* 还没收全，等后面的字节 */
+    const f = S.rx.splice(0, n);
+    /* 数据头不是 00、校验也不对：多半是错位了，丢一个字节重新对齐 */
+    if (f[1] !== 0x00 && sum8(f, n - 1) !== f[n - 1]) { S.junk.push(f[0]); S.rx.unshift(...f.slice(1)); continue; }
+    flushJunk();
+    handleFrame(f);
+  }
+}
+/* 一帧收了一半就停了（80ms 没有新字节）：丢掉，免得和下一帧粘在一起 */
+setInterval(() => {
+  if (performance.now() - S.lastRx <= 80) return;
+  if (S.rx.length) {
+    log('err', toHex(S.rx), cmdName(S.rx[0]) + ' 帧不完整（收到 ' + S.rx.length + ' / ' + (LEN[S.rx[0]] || '?') + ' 字节），已丢弃');
+    stat('不完整');
+    S.rx = [];
+  }
+  flushJunk();
+}, 20);
+
+/* ======================= 串口连接 ======================= */
+function setConnUI() {
+  $('dot').className = 'dot' + (S.connected ? ' on' : '');
+  $('connText').textContent = S.connected ? '已连接 ' + $('baud').value + ' 8N1' : '未连接';
+  $('btnConnect').disabled = S.connected || !('serial' in navigator);
+  $('btnDisconnect').disabled = !S.connected;
+  $('baud').disabled = S.connected;
+}
+async function connect() {
+  let port;
+  try { port = await navigator.serial.requestPort(); }
+  catch (e) { return; }                              /* 用户取消了选择 */
+  try {
+    await port.open({baudRate: +$('baud').value, dataBits: 8, stopBits: 1, parity: 'none', bufferSize: 4096});
+  } catch (e) {
+    log('err', '', '打开串口失败：' + e.message + '。多半是被别的串口工具占用了，先把它关掉。');
+    return;
+  }
+  S.port = port; S.writer = port.writable.getWriter(); S.connected = true;
+  S.rx = []; S.junk = [];
+  setConnUI();
+  log('note', '', '已连接，' + $('baud').value + ' 8N1。给面板上电，就能看到握手。');
+  readLoop(port);
+}
+async function readLoop(port) {
+  while (S.connected && port.readable) {
+    S.reader = port.readable.getReader();
+    try {
+      for (;;) {
+        const r = await S.reader.read();
+        if (r.done) break;
+        if (r.value) onData(r.value);
+      }
+    } catch (e) {
+      if (S.connected) log('err', '', '读串口出错：' + e.message);
+    } finally {
+      try { S.reader.releaseLock(); } catch (e) {}
+      S.reader = null;
+    }
+  }
+}
+async function disconnect() {
+  if (!S.port) return;
+  S.connected = false;
+  try { if (S.reader) await S.reader.cancel(); } catch (e) {}
+  try { if (S.writer) S.writer.releaseLock(); } catch (e) {}
+  S.writer = null;
+  try { await S.port.close(); } catch (e) {}
+  S.port = null;
+  setConnUI();
+  log('note', '', '已断开');
+}
+$('btnConnect').onclick = connect;
+$('btnDisconnect').onclick = disconnect;
+if ('serial' in navigator) {
+  navigator.serial.addEventListener('disconnect', e => {
+    if (S.port && e.target === S.port) { log('err', '', 'USB 串口线被拔掉了'); disconnect(); }
+  });
+} else {
+  $('banner').style.display = 'block';
+}
+
+/* ======================= 手动发送 ======================= */
+$('btnManual').onclick = () => {
+  const m = $('manualHex').value.match(/[0-9a-fA-F]{2}/g);
+  if (!m) return;
+  const bytes = m.map(x => parseInt(x, 16));
+  if ($('manualSum').checked) bytes.push(sum8(bytes, bytes.length));
+  send(bytes, '手动发送', false, false);
+};
+$('manualHex').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnManual').click(); });
+
+/* ---- 故障码：点按钮才报，一直报到被清除 ----
+ * 以前故障码输入框的值每次 C2 都直接报，面板点"清除故障"后下一次 C2 又报回来，清不掉（用户 2026-10-01 反馈）。
+ * 真主控是出故障后一直报，收到面板 D1 = 0 再自己判断清不清；这里收到就清。 */
+function setFault(code, why) {
+  S.fault = code;
+  $('faultNow').textContent = code ? 'E-' + code : '无';
+  $('faultNow').style.color = code ? 'var(--err)' : '';
+  log('note', '', why);
+}
+$('btnFault').onclick = () => {
+  const c = num('c2err') & 0xFF;
+  if (!c) return;
+  setFault(c, '触发故障 E-' + c + '：之后每次 C2 都报这个码');
+};
+$('btnFaultClr').onclick = () => setFault(0, '手动清除故障：C2 故障码回到 0');
+
+/* 计件值在输入框里手动改了，状态栏也跟着变 */
+$('c2piece').addEventListener('input', renderState);
+
+renderStats(); renderState(); renderOneShot(); setConnUI();
+</script>
+</body>
+</html>
